@@ -14,11 +14,11 @@ Everything runs on hardware you own — from a solo developer's laptop (using yo
 
 ## Why Dirgha Exists
 
-Modern AI models are strong at generating plans and code, but three structural gaps stop teams from trusting autonomous systems in production:
+Teams running autonomous coding tools, MCP servers, and robot controllers face three practical engineering problems:
 
-- **A model cannot authorize itself.** Guardrails that live inside the prompt window are probabilistic and fail under prompt injection. Real safety requires deterministic rules evaluated outside the model, where silence, missing keys, or unreachable hosts fail closed.
-- **Static alerts are not proof.** Security scanners drown teams in unverified findings and quietly report clean runs when a tool is missing. Teams handing evidence to customers or auditors need reachability paths, sandboxed reproductions, and explicit coverage accounting.
-- **A wallet key is not a spend control.** Autonomous agents booking compute or paying contractors need hard spending envelopes they cannot raise themselves, enforced on chain rather than by an operator's promise.
+- **Prompt guardrails are easy to bypass.** Safety instructions inside the prompt window can be overridden by indirect prompt injection or hallucinated arguments. Dirgha checks human-authored JSON rules outside the model and fails closed whenever a manifest is unsigned or an approval window expires.
+- **Static scanners create noisy backlogs and silent gaps.** Many tools flood teams with unreachable alerts and return exit zero even when a scanner binary failed to run. Arniko traces 13-language call graphs, tests supported bugs inside Docker containers, and lists scanner coverage explicitly.
+- **Unconstrained wallet keys create financial risk.** Agents paying for compute, APIs, or contracted tasks need hard per-transaction and daily spending caps enforced in smart contracts and dual-signature escrow rather than in prompt text.
 
 ---
 
