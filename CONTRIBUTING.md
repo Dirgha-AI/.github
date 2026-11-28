@@ -25,7 +25,7 @@ this default.
 
 ## Code of Conduct
 
-Participation in any `dirghaai` project is governed by our [Code of Conduct](CODE_OF_CONDUCT.md). Report issues to `conduct@dirgha.ai`.
+Participation in any `Dirgha-AI` project is governed by our [Code of Conduct](CODE_OF_CONDUCT.md). Report issues to `hello@dirgha.ai`.
 
 ## Security
 
@@ -36,7 +36,7 @@ For security vulnerabilities, see [SECURITY.md](SECURITY.md). Do not open public
 - `how do I…` or `does X support…` → GitHub Discussions on the specific repo.
 - Bug or crash → GitHub Issue using the bug template.
 - Feature request → GitHub Issue using the feature template.
-- Commercial or enterprise use → `enterprise@dirgha.ai`.
+- Commercial or enterprise use → `hello@dirgha.ai`.
 - General, press, partnerships → `hello@dirgha.ai`.
 
 ## Licensing

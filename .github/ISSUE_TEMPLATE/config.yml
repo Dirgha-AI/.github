@@ -4,8 +4,8 @@ contact_links:
     url: https://dirgha.ai
     about: Product docs and onboarding.
   - name: Security vulnerability
-    url: mailto:security@dirgha.ai
+    url: mailto:hello@dirgha.ai?subject=SECURITY
     about: Please do not file public issues for security reports. See SECURITY.md.
   - name: Commercial support
-    url: mailto:enterprise@dirgha.ai
+    url: mailto:hello@dirgha.ai?subject=Enterprise
     about: On-prem deployment, SLAs, custom integrations.

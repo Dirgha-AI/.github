@@ -45,6 +45,6 @@ Dirgha AI builds open-source infrastructure for developers and enterprise securi
 - **Website & Docs:** [dirgha.ai](https://dirgha.ai) · [dirgha.ai/docs](https://dirgha.ai/docs)
 - **Install Dirgha CLI:** `npm install -g @dirgha/code`
 - **Install LOKAHI Engine:** `pip install lokahi`
-- **Security disclosures:** `security@dirgha.ai` (see [`SECURITY.md`](../SECURITY.md))
-- **Enterprise pilots & In-VPC licensing:** `enterprise@dirgha.ai`
-- **General inquiries:** `hello@dirgha.ai`
+- **Security disclosures:** `hello@dirgha.ai` with `[SECURITY]` in the subject (see [`SECURITY.md`](../SECURITY.md))
+- **Enterprise pilots & In-VPC evaluations:** `hello@dirgha.ai`
+- **Direct founder contact:** `salik@dirgha.ai`
