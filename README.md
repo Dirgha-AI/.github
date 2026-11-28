@@ -1,6 +1,6 @@
-# `dirghaai/.github` — org-level defaults
+# `Dirgha-AI/.github` — org-level defaults
 
-This directory is the source of truth for files that GitHub applies as **org-wide defaults** to every repository under the `dirghaai` organization.
+This directory is the source of truth for files that GitHub applies as **org-wide defaults** to every repository under the `Dirgha-AI` organization.
 
 ## How to deploy
 
@@ -12,13 +12,13 @@ git init
 git add .
 git commit -m "chore: initial org-level community-health files"
 git branch -M main
-git remote add origin git@github.com:dirghaai/.github.git
+git remote add origin git@github.com:Dirgha-AI/.github.git
 git push -u origin main
 ```
 
 Once this repo exists:
 
-- `profile/README.md` becomes the **org landing page** at https://github.com/dirghaai.
+- `profile/README.md` becomes the **org landing page** at https://github.com/Dirgha-AI.
 - `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`, `CONTRIBUTING.md`, `.github/FUNDING.yml`, and `.github/ISSUE_TEMPLATE/*` become **default versions** for every repo in the org that doesn't ship its own copy.
 - Individual repos can override any file by adding a repo-level copy. This is desirable for things like `CODEOWNERS` (repo-specific by definition) and `LICENSE` (license varies per repo).
 
@@ -39,8 +39,11 @@ Once this repo exists:
 
 ## Repos that benefit today
 
-- `dirghaai/dirgha-code` — the CLI. Has a full repo-level override set for templates, CODEOWNERS, and LICENSING. Inherits org-level CoC + SUPPORT.
-- Future: `dirghaai/website`, `dirghaai/mobile`, `dirghaai/examples`, `dirghaai/docs`, `dirghaai/llm-router` (if spun out of the monorepo), any repo for an individual extension or SDK.
+- `Dirgha-AI/dirgha` — local coding agent, loopback gateway, host execution, and desktop sidecar.
+- `Dirgha-AI/arniko` — pre-release code, IaC, container, and supply-chain security scanner.
+- `Dirgha-AI/lokahi` — deterministic MCP and VLA policy engine.
+- `Dirgha-AI/abundance-protocol` — non-custodial agent spend and payment rail (preview).
+- `Dirgha-AI/Rama-I-Dirgha-AI-OS`, `Dirgha-AI/ahimsa-ai`, `Dirgha-AI/synthetic-humanism`.
 
 ## Maintenance
 

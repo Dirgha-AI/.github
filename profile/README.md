@@ -4,79 +4,47 @@
 
 # Dirgha AI
 
-**A sovereign, agentic operating system.**
-A decentralized work-and-compute marketplace for the people building personal AI computers, robots, factories, and rockets.
+**The open-source security harness and payment rail for AI, autonomous agents, and robots.**
+Run AI agents across terminals, codebases, servers, and physical simulators inside deterministic rules — verify code before release, and cap autonomous spend.
 
-[dirgha.ai](https://dirgha.ai) · [Support](https://dirgha.ai/support) · [Contribute](https://dirgha.ai/contribute)
+[dirgha.ai](https://dirgha.ai) · [Documentation](https://dirgha.ai/docs) · [Security](https://dirgha.ai/security) · [Pricing](https://dirgha.ai/pricing)
 
 </div>
 
 ---
 
-Dirgha AI is a small, bootstrapped team building the OS for agentic builders — developers, writers, researchers, creators, and hardware teams shipping software, chips, robots, and factories. The software surface is open today; the hardware surface (studio, marketplace, AI laptop) rolls out through 2026.
+Dirgha AI builds open-source infrastructure for developers and enterprise security teams operating autonomous AI agents and physical-AI systems. Solo developers run the local stack free under permissive open-source licenses with no proxy fee and no telemetry. Enterprises deploy the same deterministic rules, cryptographic receipts, and verification pipelines across developer workstations, CI, remote hosts, and VPCs.
 
-## Projects
+## The Dirgha Suite
 
-| Repo | What it does | License |
-|---|---|---|
-| [`Rama-I-Dirgha-AI-OS`](https://github.com/Dirgha-AI/Rama-I-Dirgha-AI-OS) | Vision & roadmap for our agentic, sovereign AI operating system. | Apache-2.0 |
-| [`dirgha-code`](https://github.com/dirghaai/dirgha-code) | AI coding agent for your terminal. Your keys, your machine, any model. | FSL-1.1-MIT |
-| [`writer-studio`](https://github.com/dirghaai/writer-studio) | Long-form writing studio — science, fiction, screenplays, research. Outline, manuscript, voice, and agents in one workspace. | Apache-2.0 |
-| [`creator-studio`](https://github.com/dirghaai/creator-studio) | Creator workspace — agents handle the production, posting, and monetization grind. | Apache-2.0 |
-| [`abundance-protocol`](https://github.com/dirghaai/abundance-protocol) | Decentralized compute and labor network. Rent GPUs, run agents, settle on Bitcoin. | Apache-2.0 |
-| [`arniko`](https://github.com/dirghaai/arniko) | AI security scanner. Every tool, one unified report. | Apache-2.0 |
+| Repository | Layer | Version | License | What it does |
+|---|---|---|---|---|
+| [`Dirgha-AI/dirgha`](https://github.com/Dirgha-AI/dirgha) | **Runtime, Gateway & Host Execution** | `v2.0.3` | Apache-2.0 | Local coding agent (`@dirgha/code`), loopback SSE gateway for Claude Code / Codex / OpenCode / Gemini, host-scoped execution (`hostd` + Noise XX dial-out transport), Tauri desktop app, and MuJoCo robotics evaluation harness. |
+| [`Dirgha-AI/arniko`](https://github.com/Dirgha-AI/arniko) | **Code & Supply-Chain Security** | `v0.2.1` | Apache-2.0 OR MPL-2.0 | Pre-release security scanner with 449 native IaC checks, call-graph reachability, sandboxed execution verification, schema-enforced finding states, CycloneDX/SPDX SBOM, and signed CSAF 2.0 VEX. |
+| [`Dirgha-AI/lokahi`](https://github.com/Dirgha-AI/lokahi) | **Deterministic Policy Engine** | `v1.3.1` | Apache-2.0 | Embedded fail-closed policy gate (`pip install lokahi`) for MCP tool calls and Vision-Language-Action (VLA) robot chunks. Ed25519 approval quorums, RFC 8785 canonical digests, and offline-verifiable hash-chained receipts. |
+| [`Dirgha-AI/abundance-protocol`](https://github.com/Dirgha-AI/abundance-protocol) | **Spend & Payment Rail** *(Preview)* | `v0.1.0` | Apache-2.0 | Non-custodial spend bounds, `x402` per-call metering, ERC-4337 session budgets, and Web3 + fiat settlement rails gated by Arniko and LOKAHI checks. *Developer preview; smart-contract audit pending; not a licensed bank.* |
+| [`Dirgha-AI/Rama-I-Dirgha-AI-OS`](https://github.com/Dirgha-AI/Rama-I-Dirgha-AI-OS) | **Physical AI & OS Architecture** *(Roadmap)* | — | Apache-2.0 | Architecture, roadmap, and long-term vision for sovereign agentic computers and physical-AI safety conformance. |
+| [`Dirgha-AI/ahimsa-ai`](https://github.com/Dirgha-AI/ahimsa-ai) | **Impact Manifests** | `v0.1.1` | Apache-2.0 | Design-time AI impact assessment schema that compiles into enforceable LOKAHI runtime manifests. |
+| [`Dirgha-AI/synthetic-humanism`](https://github.com/Dirgha-AI/synthetic-humanism) | **Research & Charter** | `v0.1.0` | Apache-2.0 | Public manifesto, essays, and evaluation benchmark on human-accountable autonomous systems. |
 
-## Start here
+### Web, Desktop & Mobile Surfaces
 
-- **Use a product** → [dirgha.ai](https://dirgha.ai)
-- **Read the source** → pick a repo above
-- **Contribute code** → each repo has a `CONTRIBUTING.md` and `docs/` folder with recipes
-- **Sponsor the work** → [dirgha.ai/contribute](https://dirgha.ai/contribute) (GitHub Sponsors, OpenCollective, or Bitcoin)
-- **Report a security issue** → `security@dirgha.ai` (see `SECURITY.md` in any repo)
+- **Web & Docs (`dirgha.ai`)**: Product documentation, verified benchmarks, security threat model, and enterprise deployment guides.
+- **Desktop**: Bundled Tauri desktop client (`dirgha/desktop`) with sandboxed artifact preview and JSON-RPC sidecar (`app_server`), alongside Rust/WebGPU desktop work (`opencode-rune`, MIT).
+- **Mobile**: Responsive PWA console design and Android preview work in the Abundance payment rail.
 
-## How we work
+## Core Principles
 
-- **Bootstrapped.** The pace is the pace that shipping sustainable code allows.
-- **Open where it helps, proprietary where it's needed.** The CLI, SDKs, and protocol layers are open source. The hosted platform, models, and brand are proprietary to Dirgha LLC.
-- **Sovereign by default.** Everything we build should run on your own machine with your own keys if you want it to.
-- **We ship code, not promises.** Releases, changelogs, and tests are the track record.
+- **A model cannot authorize itself.** Policy evaluation runs deterministically outside the model context.
+- **Silence means refusal.** Expired approval windows, missing keys, and unreachable hosts fail closed.
+- **Local-first key custody.** Host keys, signed manifests, and audit receipts stay on your infrastructure; receipts verify offline with Dirgha disconnected.
+- **Open core, honest boundaries.** Every repository documents what is verified today, what is preview, and what requires external audit or OS-level isolation.
 
----
+## Start Here
 
-## 🌍 Mission & Values
-
-### 🙏
-
-> ज्योतिःशिला सर्वगम् । जयावर्ष कुटुम्बकम् ॥  
-> ॐ सत्ये करुणायां न्याये विद्यते प्रेम शिवम् ॥  
-> 
-> *Jyotiḥśilā sarvagam | Jayāvarṣaṁ kuṭumbakam ||*  
-> *Om satye karuṇāyāṁ nyāye vidyate prema śivam ||*  
-> 
-> **The light of shila is all-pervading; the world is a family.**  
-> **In truth, compassion, and justice, love exists — auspicious and divine.**
-
----
-
-### 🏹 The Call of Bharat
-
-Dirgha is not a project that can be built by one; it is a call that has echoed through our history. It is a reflection of the ethos of Bharat—the understanding that greatness is built stone by stone. 
-
-Just as Lord Rama crossed the ocean by building a bridge with an army of contributors, each offering their unique strength, Dirgha follows the same sacred model: we are bringing together people and organizations to build the **Ram Setu for the Agentic Era**. 
-
-We are architecting fully indigenous, agentic, sovereign AI computers.  
-**Hardware. Silicon. Models. All Open. All Indian. For the whole world.**
-
-*Vasudhaiva Kutumbakam.*
-
-**Dirgha — Accelerate Abundance.**  
-🇮🇳💻🙏
-
----
-
-## Contact
-
-- `hello@dirgha.ai` — general, press, partnerships
-- `security@dirgha.ai` — vulnerability reports
-- `enterprise@dirgha.ai` — on-prem, SLAs, custom integrations
-- `conduct@dirgha.ai` — Code of Conduct violations
+- **Website & Docs:** [dirgha.ai](https://dirgha.ai) · [dirgha.ai/docs](https://dirgha.ai/docs)
+- **Install Dirgha CLI:** `npm install -g @dirgha/code`
+- **Install LOKAHI Engine:** `pip install lokahi`
+- **Security disclosures:** `security@dirgha.ai` (see [`SECURITY.md`](../SECURITY.md))
+- **Enterprise pilots & In-VPC licensing:** `enterprise@dirgha.ai`
+- **General inquiries:** `hello@dirgha.ai`
