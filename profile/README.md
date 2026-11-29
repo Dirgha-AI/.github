@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="../assets/dirgha_banner.png" alt="Dirgha AI — Security Harness and Payment Rail for AI, Agents, and Robots" width="100%">
+  <img src="../assets/dirgha_banner.png" alt="Dirgha AI — Security, payment, and control harness for autonomous agents and robots" width="100%">
 </p>
 
 # Dirgha AI
 
-**Open, local-first security harnesses and payment rails for AI, autonomous agents, and robots.**
+**Security, payment, and control harness for autonomous agents and robots.**
 
-AI agents can now write production code, run shell commands, operate robots, and initiate payments — mostly without hard boundaries or verifiable records. Dirgha AI builds the open infrastructure that sits between an AI model's proposal and real-world execution: checking every action against human-authored rules before it runs, verifying code before it ships, and capping autonomous spend with offline-verifiable traces.
+Agents and robots now write production code, run shell commands, move actuators, and initiate payments. Dirgha puts a human-authored boundary in front of each action: rules are checked before anything runs, code is verified before release, and every agent gets a budgeted wallet with a signed record of what it spent.
 
 Everything runs on hardware you own — from a solo developer's laptop (using your own API keys, OpenRouter free models, or offline Ollama) to an enterprise VPC or robotics simulator — under permissive open-source licenses with no telemetry and no mandatory cloud proxy.
 
@@ -47,12 +47,22 @@ Our engineering rests on two principles: **ahimsa** (non-harm — when in doubt,
 
 ---
 
-## Honest Scope
+## Scope & Compliance Roadmap
 
-We publish what works today alongside what is not finished yet:
+What works today:
 
 - **Shipped open source:** Local agent runtime, loopback gateway, host-scoped Noise XX execution, LOKAHI MCP & VLA policy gate (`754` passing tests), Arniko verification scanner, and Abundance smart-contract & policy stack (`73` passing Foundry tests across 7 suites).
-- **Not claimed today:** No SOC 2 Type II, ISO 27001, third-party penetration test, external smart-contract audit, hosted multi-tenant SaaS, or physical-robot hardware certification yet. Abundance is non-custodial open-source software, never a licensed bank.
+
+Compliance & Audit Roadmap — each item is scheduled work, not yet obtained:
+
+| Item | Status | Next milestone |
+|---|---|---|
+| **SOC 2 Type I & II** | Roadmap — scheduled post-pilot | Agree the control scope with a design partner, then appoint an auditor. |
+| **ISO 27001** | Roadmap | Complete a gap assessment and set the certification boundary. |
+| **Independent Penetration Test** | Roadmap | Scope an engagement across the runtime, policy engine, and on-prem console. |
+| **External Smart-Contract Audit** | Pre-mainnet roadmap gate | Commission an independent review before holding production mainnet funds. |
+
+The same status is published in the [DPA](https://dirgha.ai/dpa). Hosted multi-tenant SaaS and physical-robot hardware certification are not offered. Abundance is non-custodial open-source software, never a licensed bank.
 
 ---
 
