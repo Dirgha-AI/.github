@@ -1,10 +1,10 @@
-<p align="center">
+<div align="center">
   <img src="../assets/dirgha_banner.png" alt="Dirgha AI — Security, payment, and control harness for autonomous agents and robots" width="100%">
-</p>
 
-# Dirgha AI
+  <h1>Dirgha AI</h1>
 
-**Security, payment, and control harness for autonomous agents and robots.**
+  <p><strong>Security, payment, and control harness for autonomous agents and robots.</strong></p>
+</div>
 
 Agents and robots now write production code, run shell commands, move actuators, and initiate payments. Dirgha puts a human-authored boundary in front of each action: rules are checked before anything runs, code is verified before release, and every agent gets a budgeted wallet with a signed record of what it spent.
 
@@ -41,7 +41,7 @@ Our engineering rests on two principles: **ahimsa** (non-harm — when in doubt,
 
 | Repository | Focus | License | What lives here |
 |---|---|---|---|
-| [`Dirgha-AI/ahimsa-ai`](https://github.com/Dirgha-AI/ahimsa-ai) | Design-time safety manifests (`v0.1.1`) | Apache-2.0 | AI Impact Assessment (`AIA v1.1`) schema that compiles human reviews directly into LOKAHI runtime policies. |
+| [`Dirgha-AI/ahimsa-ai`](https://github.com/Dirgha-AI/ahimsa-ai) | Design-time safety manifests (`v0.1.1`) | Apache-2.0 | AI Impact Assessment (`AIA v1.1`) schema that compiles human reviews directly into Lokahi runtime policies. |
 | [`Dirgha-AI/synthetic-humanism`](https://github.com/Dirgha-AI/synthetic-humanism) | Research & charter (`v0.1.0`) | Apache-2.0 | Manifesto, essays, *Kinetic Ahimsa* robotics safety framing, and evaluation benchmark for human-accountable autonomy. |
 | [`Dirgha-AI/Rama-I-Dirgha-AI-OS`](https://github.com/Dirgha-AI/Rama-I-Dirgha-AI-OS) | Architecture archive | Apache-2.0 | Long-horizon sovereign AI OS essays, physical-AI architecture notes, and historical planning archive. |
 
@@ -51,7 +51,7 @@ Our engineering rests on two principles: **ahimsa** (non-harm — when in doubt,
 
 What works today:
 
-- **Shipped open source:** Local agent runtime, loopback gateway, host-scoped Noise XX execution, LOKAHI MCP & VLA policy gate (`754` passing tests), Arniko verification scanner, and Abundance smart-contract & policy stack (`73` passing Foundry tests across 7 suites).
+- **Shipped open source:** Local agent runtime, loopback gateway, host-scoped Noise XX execution, Lokahi MCP & VLA policy gate (`754` passing tests), Arniko verification scanner, and Abundance smart-contract & policy stack (`73` passing Foundry tests across 7 suites).
 
 Compliance & Audit Roadmap — each item is scheduled work, not yet obtained:
 
