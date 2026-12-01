@@ -1,4 +1,7 @@
-# `Dirgha-AI/.github` — org-level defaults
+# Dirgha-AI org defaults
+
+Dirgha AI builds open, local-first security and governance infrastructure for autonomous agents and robots. This repository holds the community-health files that GitHub applies as org-wide defaults across the organization.
+See the [org profile](profile/README.md) and [dirgha.ai](https://dirgha.ai).
 
 This directory is the source of truth for files that GitHub applies as **org-wide defaults** to every repository under the `Dirgha-AI` organization.
 
@@ -19,7 +22,7 @@ git push -u origin main
 Once this repo exists:
 
 - `profile/README.md` becomes the **org landing page** at https://github.com/Dirgha-AI.
-- `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`, `CONTRIBUTING.md`, `.github/FUNDING.yml`, and `.github/ISSUE_TEMPLATE/*` become **default versions** for every repo in the org that doesn't ship its own copy.
+- `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`, `CONTRIBUTING.md`, `.github/FUNDING.yml`, `.github/pull_request_template.md`, and `.github/ISSUE_TEMPLATE/*` become **default versions** for every repo in the org that doesn't ship its own copy.
 - Individual repos can override any file by adding a repo-level copy. This is desirable for things like `CODEOWNERS` (repo-specific by definition) and `LICENSE` (license varies per repo).
 
 ## What goes here vs in each repo
@@ -33,7 +36,7 @@ Once this repo exists:
 | `.github/FUNDING.yml` | ✅ org-level sponsor button | No |
 | `.github/ISSUE_TEMPLATE/*` | ✅ generic templates | Yes, when a repo needs more specificity |
 | `profile/README.md` | ✅ org landing page | N/A (only in `.github` repo) |
-| `LICENSE` / `LICENSING.md` / `NOTICE.md` | ❌ varies by repo | Always per-repo |
+| `LICENSE` / `NOTICE.md` | ❌ varies by repo | Always per-repo |
 | `CODEOWNERS` | ❌ varies by repo | Always per-repo |
 | `pull_request_template.md` | ⚠️ generic ok, most repos will override | Frequently |
 
@@ -47,7 +50,9 @@ Once this repo exists:
 
 ## Maintenance
 
-When something in here changes (e.g., security contact moves, CoC revised), it propagates to every repo in the org on the next page view. No per-repo PRs needed for baseline community-health updates. That's the whole point.
+When something in here changes (e.g., security contact moves, CoC revised), it propagates to every repo in the org on the next page view. No per-repo PRs needed for baseline community-health updates.
+
+Questions, or a change to the org-wide contact, go to `hello@dirgha.ai`.
 
 ## Not included
 
