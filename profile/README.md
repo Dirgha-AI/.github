@@ -41,8 +41,8 @@ Our engineering rests on two principles: **ahimsa** (non-harm — when in doubt,
 
 | Repository | Focus | License | What lives here |
 |---|---|---|---|
-| [`Dirgha-AI/ahimsa-ai`](https://github.com/Dirgha-AI/ahimsa-ai) | Design-time safety manifests (`v0.1.1`) | Apache-2.0 | AI Impact Assessment (`AIA v1.1`) schema that compiles human reviews directly into Lokahi runtime policies. |
-| [`Dirgha-AI/synthetic-humanism`](https://github.com/Dirgha-AI/synthetic-humanism) | Research & charter (`v0.1.0`) | Apache-2.0 | Manifesto, essays, *Kinetic Ahimsa* robotics safety framing, and evaluation benchmark for human-accountable autonomy. |
+| [`Dirgha-AI/ahimsa-ai`](https://github.com/Dirgha-AI/ahimsa-ai) | Design-time safety manifests (`v0.1.1`) | MIT | AI Impact Assessment (`AIA v1.1`) schema that compiles human reviews directly into Lokahi runtime policies. |
+| [`Dirgha-AI/synthetic-humanism`](https://github.com/Dirgha-AI/synthetic-humanism) | Research & charter (`v0.1.0`) | MIT | Manifesto, essays, *Kinetic Ahimsa* robotics safety framing, and evaluation benchmark for human-accountable autonomy. |
 | [`Dirgha-AI/Rama-I-Dirgha-AI-OS`](https://github.com/Dirgha-AI/Rama-I-Dirgha-AI-OS) | Architecture archive | Apache-2.0 | Long-horizon sovereign AI OS essays, physical-AI architecture notes, and historical planning archive. |
 
 ---
@@ -62,7 +62,7 @@ Compliance & Audit Roadmap — each item is scheduled work, not yet obtained:
 | **Independent Penetration Test** | Roadmap | Scope an engagement across the runtime, policy engine, and on-prem console. |
 | **External Smart-Contract Audit** | Pre-mainnet roadmap gate | Commission an independent review before holding production mainnet funds. |
 
-The same status is published in the [DPA](https://dirgha.ai/dpa). Hosted multi-tenant SaaS and physical-robot hardware certification are not offered. Abundance is non-custodial open-source software, never a licensed bank.
+The same status is published in the [DPA](https://dirgha.ai/dpa). A hosted trial and workspace Console are available at [dirgha.ai/app](https://dirgha.ai/app) (see [Pricing](https://dirgha.ai/pricing)); physical-robot hardware certification is not offered. Abundance is non-custodial open-source software, never a licensed bank.
 
 ---
 

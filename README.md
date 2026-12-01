@@ -42,7 +42,7 @@ Once this repo exists:
 - `Dirgha-AI/dirgha` — local coding agent, loopback gateway, host execution, and desktop sidecar.
 - `Dirgha-AI/arniko` — pre-release code, IaC, container, and supply-chain security scanner.
 - `Dirgha-AI/lokahi` — deterministic MCP and VLA policy engine.
-- `Dirgha-AI/abundance-protocol` — non-custodial agent spend and payment rail (preview).
+- `Dirgha-AI/abundance` — non-custodial agent spend and payment rail (preview).
 - `Dirgha-AI/Rama-I-Dirgha-AI-OS`, `Dirgha-AI/ahimsa-ai`, `Dirgha-AI/synthetic-humanism`.
 
 ## Maintenance

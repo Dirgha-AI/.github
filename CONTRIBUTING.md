@@ -1,7 +1,7 @@
 # Contributing to Dirgha AI projects
 
 This document is the default contribution guide for all repositories under the
-[`dirghaai` GitHub organization](https://github.com/dirghaai). Individual repos
+[`Dirgha-AI` GitHub organization](https://github.com/Dirgha-AI). Individual repos
 may ship their own `CONTRIBUTING.md` with project-specific details that override
 this default.
 
@@ -43,7 +43,7 @@ For security vulnerabilities, see [SECURITY.md](SECURITY.md). Do not open public
 
 Each repository specifies its own license in its `LICENSE` file. Common choices across the org:
 
-- `dirgha-code` — FSL-1.1-MIT. See the repo's `LICENSING.md` for rationale.
-- Most other repos — Apache 2.0.
+- Core suite (`dirgha`, `lokahi`, `abundance`, `creator-studio`, `writer-studio`, `Rama-I-Dirgha-AI-OS`) — Apache 2.0 (with `arniko` dual-licensed `Apache-2.0 OR MPL-2.0`).
+- Research & safety manifests (`ahimsa-ai`, `synthetic-humanism`) — MIT.
 
 All contributions are accepted under the repository's existing license.
