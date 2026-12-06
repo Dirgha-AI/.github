@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="../assets/dirgha_banner.png" alt="Dirgha AI: open runtime, security, and payment infrastructure for enterprise agents and robots" width="100%">
+  <img src="../assets/banner.svg" alt="Dirgha AI: open runtime, security, and payment infrastructure for enterprise agents and robots" width="100%">
 
   <h1>Dirgha AI</h1>
 
@@ -58,7 +58,7 @@ No. Dirgha AI is a suite of standalone open-source repositories. You can adopt o
 
 ### Does Dirgha require a hosted service?
 
-The core runtime and security components are designed for local or self-hosted use. Some applications and future hosted surfaces may require external services. Each repository documents its own requirements.
+The core runtime and security components are designed for local or self-hosted use. Some applications and future hosted surfaces may require external services, and an optional hosted console or control plane may be used where a repository documents one; local or self-hosted use remains available for the core components. Each repository documents its own requirements.
 
 ### What license does Dirgha use?
 
