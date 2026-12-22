@@ -15,16 +15,16 @@
 
 Dirgha is a local-first control plane for agents. It is security, control and payment infrastructure for enterprise agents and robots: it sits between an agent and everything the agent can touch, and it decides before the action runs.
 
-Five mechanisms run in order. A deterministic policy gate checks a human-authored rule before every tool call. An action that needs a human gets an approval bound to a digest of that exact action. Execution is sandboxed. Every action is written to a signed receipt that verifies offline, with the tool switched off. Agent spend runs against a cap you set in a contract, not in a prompt.
+Five mechanisms run in order. A deterministic policy gate checks a human-authored rule before every tool call. An action that needs a human gets an approval bound to a digest of that exact action. Execution runs in a command sandbox where the platform supports one. Every action is written to a signed receipt that verifies offline, with the tool switched off. Agent spend runs against a cap you set in a contract, not in a prompt.
 
-It runs on hardware you own, from a laptop to a VPC, under Apache-2.0, with no telemetry and no mandatory cloud proxy.
+It runs on hardware you own, from a laptop to a VPC, under Apache-2.0, with telemetry off by default (opt-in only) and no mandatory cloud proxy.
 
 ```bash
 npm install -g @dirgha/code
 dirgha demo     # zero-key offline proof, no account or API key needed
 ```
 
-30,112 organic npm downloads since April 2026, $0 ad spend. The product is [github.com/Dirgha-AI/dirgha](https://github.com/Dirgha-AI/dirgha).
+30,112 npm downloads from 1 April to 20 December 2026. The product is [github.com/Dirgha-AI/dirgha](https://github.com/Dirgha-AI/dirgha).
 
 ## What it replaces
 
@@ -41,17 +41,20 @@ dirgha demo     # zero-key offline proof, no account or API key needed
 
 ## How it is built
 
-Dirgha is one product built from modules. Some ship inside the binary and some install from their own repository, and all of them answer to the same gate and write the same receipt format. `dirgha modules` lists what is present on a machine, with versions and licences.
+Dirgha is one product built from modules. Some ship inside the binary and some install from their own repository. All of them are designed to answer to the same gate and write the same receipt format; [`docs/architecture/SECURITY-ARCHITECTURE.md`](https://github.com/Dirgha-AI/dirgha/blob/main/docs/architecture/SECURITY-ARCHITECTURE.md) records what is implemented today. `dirgha modules` lists what is present on a machine, with versions and licences.
 
 | Module | Source | What it does | Ships |
 |---|---|---|---|
-| **Dirgha** | [`dirgha`](https://github.com/Dirgha-AI/dirgha) | Local coding agent, loopback gateway, digest-bound approvals, signed receipts, desktop client, lab runtime | Built in |
+| **Dirgha** | [`dirgha`](https://github.com/Dirgha-AI/dirgha) | Local coding agent, loopback gateway, digest-bound approvals, signed receipts and desktop client | Built in |
+| **Dirgha Receipts** | [`dirgha`](https://github.com/Dirgha-AI/dirgha) | Signed action receipts that verify offline, without the daemon that wrote them (`dirgha evidence verify`) | Built in |
+| **Dirgha Avatars** | [`dirgha`](https://github.com/Dirgha-AI/dirgha) | Named agent identities with their own permissions and records (`dirgha avatar`) | Built in |
+| **Dirgha Lab** | [`dirgha`](https://github.com/Dirgha-AI/dirgha) | Offline protocol layer for simulated, approval-gated runs | Built in |
 | **Dirgha Guard** | [`lokahi`](https://github.com/Dirgha-AI/lokahi) | Deterministic allow, clamp or refuse for MCP tool calls and robot actions, with human consent and an offline-verifiable ledger | Bundled |
 | **Dirgha Scan** | [`arniko`](https://github.com/Dirgha-AI/arniko) | Pre-release scanning of code, infrastructure, containers and supply chain, with reachability and execution evidence | Separate |
 | **Dirgha Pay** | [`abundance`](https://github.com/Dirgha-AI/abundance) | Spend caps, dual-signature escrow and a non-custodial payment rail | Separate, preview |
 | **Dirgha Witness** | [`Hetu`](https://github.com/Dirgha-AI/Hetu) | Adjudicates signed execution receipts against deterministic policy and anchors the verdict | Separate |
 | **Dirgha Mail** | [`machine-mail`](https://github.com/Dirgha-AI/machine-mail) | Inbox for agents, with `did:key` identity and a gate before mail reaches a model | Separate |
-| **Dirgha Computer Use** | [`savvy`](https://github.com/Dirgha-AI/savvy) | Opt-in computer-use layer, disabled by default and gated by approvals | Separate |
+| **Dirgha Computer Use** | [`savvy`](https://github.com/Dirgha-AI/savvy) | Opt-in computer-use layer, disabled by default and gated by approvals | Separate, alpha |
 | **Dirgha Science** | [`science`](https://github.com/Dirgha-AI/science) | Sealed evaluators and run records that others can check without trusting the runner | Separate |
 | **Dirgha Health** | [`sancho`](https://github.com/Dirgha-AI/sancho) | Clinical intake prototype with deterministic urgent-safety checks, as a vertical showcase | Separate |
 
@@ -62,7 +65,7 @@ The module map, recorded versions and the naming policy live in [`docs/MODULES.m
 - **Shipped:** the runtime, the loopback gateway, host-scoped execution, digest-bound approvals, local receipt verification, the desktop client and the policy gate (`npm install -g @dirgha/code`).
 - **Preview:** Dirgha Pay. The contracts and the policy stack are in the repository; an independent contract audit is the gate before production funds.
 - **Separate install:** Dirgha Scan, Dirgha Witness, Dirgha Mail, Dirgha Computer Use, Dirgha Science and Dirgha Health install from their own repositories. Dirgha never auto-installs or starts them.
-- **Foundation:** Dirgha Lab, the offline protocol layer. Simulated and approval-gated execution only; no hardware certification is offered.
+- **Bundled:** Dirgha Lab, the offline protocol layer. Simulated and approval-gated execution only; no hardware certification is offered.
 
 The exact status of each repository is in its own README and release notes. This page does not duplicate it.
 
@@ -82,7 +85,7 @@ SOC 2, ISO 27001 and independent penetration testing are scheduled work, not yet
 
 ### Is Dirgha one product or several repositories?
 
-One product. Dirgha is the control plane; the modules above are its parts. A few of them keep their own repository so that one can be installed, audited or replaced without the rest, and all of them are governed by the same gate and produce the same receipt format.
+One product. Dirgha is the control plane; the modules above are the main ones and the module map lists all twelve. A few of them keep their own repository so that one can be installed, audited or replaced without the rest, and all of them are designed to answer to the same gate and produce the same receipt format.
 
 ### Does Dirgha require a hosted service?
 
@@ -90,7 +93,7 @@ No. The runtime, the policy gate, the approvals and the receipts work on a machi
 
 ### What licence does Dirgha use?
 
-Apache-2.0. Dirgha Scan's source is Apache-2.0 or MPL-2.0 at your choice; the research repositories use MIT. Each repository's licence file is authoritative.
+Apache-2.0. Dirgha Scan's source is Apache-2.0 or MPL-2.0 at your choice, Dirgha Mail is MIT or Apache-2.0, and the research repositories use MIT. Each repository's licence file is authoritative.
 
 ### How do I report a security issue?
 
