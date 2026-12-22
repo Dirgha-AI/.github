@@ -29,7 +29,7 @@ dirgha demo     # zero-key offline proof, no account or API key needed
 ## What it replaces
 
 - **Guardrails written into a prompt.** An injected document can talk a model out of an instruction. A rule checked outside the model cannot be argued with, and it fails closed when a manifest is unsigned or an approval window expires.
-- **Hosted agent platforms.** Your transcripts stay on your machine, and you pick the model provider, including a local model with no network.
+- **Hosted agent services.** Your transcripts stay on your machine, and you pick the model provider, including a local model with no network.
 - **Wallet keys handed to a model.** Spend is bounded per transaction and per day in a contract, and an approval for a payment is bound to the exact amount and recipient.
 - **Logs that prove nothing.** A receipt binds the rule, the action, the machine and the approver, and it verifies without the daemon that wrote it.
 
