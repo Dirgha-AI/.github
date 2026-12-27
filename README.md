@@ -105,7 +105,7 @@ node --test tests/*.test.mjs
 `scripts/truth-sheet.mjs` reconciles the repositories side by side and writes one Markdown sheet: the version table (canonical version, source of truth, latest tag, independent versions, gate status), the `dirgha` module map against each sibling repository, drift findings (cross-repo, per-repo, baselined), evidence pointers with the numbers that can be read mechanically, and the changes since the previous sheet.
 
 - `.github/workflows/truth-sheet.yml` runs daily at 06:00 UTC (and on `workflow_dispatch`) over the public flagship repositories, writes the sheet to the run summary, and uploads it as the `truth-sheet` artifact.
-- The internal copy covers all eight repositories, including the private `oversight-bench`, and is written to the captain drive at `dashboards/truth-sheet.md`.
+- The internal copy covers all eight repositories, including the private `oversight-bench`, and is published to the internal dashboard.
 
 Cross-repo drift (a module version in `dirgha/modules.manifest.json`, the compatibility manifest, or `oversight-bench/manifest.yaml` disagreeing with the sibling repository) is reported in the Truth Sheet and fails the workspace run; per-repo drift fails the pull request check in the repository that owns it.
 
