@@ -503,12 +503,13 @@ function checkModulesManifest(root, repo, rule, config, canonical, errors, warni
         if (data?.dirgha?.version !== canonical) {
           errors.push(finding(repo, "manifest/compat-version", "error", compatFile, `dirgha.version is ${data?.dirgha?.version}, canonical is ${canonical}`));
         }
-        const productMap = { guard: "lokahi", pay: "abundance", scan: "arniko" };
-        for (const [moduleId, productKey] of Object.entries(productMap)) {
-          const mod = byId.get(moduleId);
+        const moduleRepos = config.moduleRepos ?? {};
+        for (const mod of modules) {
+          const productKey = moduleRepos[mod.id];
+          if (!productKey) continue;
           const productVersion = data?.products?.[productKey]?.packageVersion;
-          if (mod && productVersion && mod.version !== productVersion) {
-            errors.push(finding(repo, "manifest/compat-product-drift", "error", compatFile, `products.${productKey}.packageVersion is ${productVersion}, modules.manifest.json ${moduleId} is ${mod.version}`));
+          if (productVersion && mod.version !== productVersion) {
+            errors.push(finding(repo, "manifest/compat-product-drift", "error", compatFile, `products.${productKey}.packageVersion is ${productVersion}, modules.manifest.json ${mod.id} is ${mod.version}`));
           }
         }
         facts.compatManifest = { file: compatFile, dirgha: data?.dirgha?.version, products: data?.products ?? {} };
@@ -812,18 +813,38 @@ export function checkRepo({ root, name, config, today }) {
   return { repo: name, ok: errors.length === 0, errors, warnings, facts };
 }
 
-function parseManifestProducts(root, file) {
+export function parseManifestProducts(root, file) {
   const text = readText(root, file);
   if (text === null) return null;
+  const lines = text.split("\n");
+  const start = lines.findIndex((line) => /^products:\s*$/.test(line));
+  if (start === -1) return null;
   const products = {};
-  const block = /^products:\s*\n((?:[ \t]+.*\n?)+)/m.exec(text);
-  if (!block) return null;
-  for (const line of block[1].split("\n")) {
-    const m = /^\s{2}([a-z_]+):\s*\{(.*)\}\s*$/.exec(line);
-    if (!m) continue;
-    const version = /version:\s*"([^"]+)"/.exec(m[2]);
-    const tag = /tag:\s*"([^"]+)"/.exec(m[2]);
-    products[m[1]] = { version: version ? version[1] : null, tag: tag ? tag[1] : null };
+  let current = null;
+  for (let i = start + 1; i < lines.length; i += 1) {
+    const line = lines[i];
+    if (/^\S/.test(line)) break;
+    if (!line.trim() || line.trim().startsWith("#")) continue;
+    const indent = line.match(/^ */)[0].length;
+    if (indent === 2) {
+      const m = /^\s{2}([a-z_]+):\s*(.*)$/.exec(line);
+      if (!m) continue;
+      const [, key, rest] = m;
+      products[key] = { version: null, tag: null };
+      current = key;
+      if (rest.startsWith("{")) {
+        const version = /version:\s*"([^"]+)"/.exec(rest);
+        const tag = /tag:\s*"([^"]+)"/.exec(rest);
+        if (version) products[key].version = version[1];
+        if (tag) products[key].tag = tag[1];
+        current = null;
+      }
+    } else if (indent > 2 && current) {
+      const version = /^\s+version:\s*"?([^"#\s]+)"?/.exec(line);
+      const tag = /^\s+tag:\s*"?([^"#\s]+)"?/.exec(line);
+      if (version) products[current].version = version[1];
+      if (tag) products[current].tag = tag[1];
+    }
   }
   return products;
 }
@@ -852,12 +873,16 @@ function checkCrossRepo(workspace, config, results, today) {
   }
   if (dirgha?.facts?.compatManifest) {
     const compat = dirgha.facts.compatManifest;
-    const map = { arniko: "arniko", lokahi: "lokahi", abundance: "abundance" };
-    for (const [product, repo] of Object.entries(map)) {
-      const recorded = compat.products?.[product]?.packageVersion;
-      const siblingVersion = canonicalOf(repo);
-      if (recorded && siblingVersion && recorded !== siblingVersion) {
-        add("cross-repo/compat-drift", "error", `dirgha/${compat.file}`, `products.${product}.packageVersion is ${recorded}, ${repo} is ${siblingVersion}`);
+    for (const [product, productData] of Object.entries(compat.products ?? {})) {
+      const recorded = productData?.packageVersion;
+      if (!recorded || !config.repos?.[product]) continue;
+      const siblingVersion = canonicalOf(product);
+      if (!siblingVersion) {
+        add("cross-repo/sibling-missing", "warning", `dirgha/${compat.file}`, `products.${product}.packageVersion is ${recorded}, but ${product} is not checked out`);
+        continue;
+      }
+      if (recorded !== siblingVersion) {
+        add("cross-repo/compat-drift", "error", `dirgha/${compat.file}`, `products.${product}.packageVersion is ${recorded}, ${product} is ${siblingVersion}`);
       }
     }
   }
@@ -866,12 +891,19 @@ function checkCrossRepo(workspace, config, results, today) {
   const benchConfig = config.repos?.["oversight-bench"];
   if (bench && benchConfig?.manifestFile) {
     const products = parseManifestProducts(workspace, path.posix.join("oversight-bench", benchConfig.manifestFile));
-    if (products) {
+    if (products === null || Object.keys(products).length === 0) {
+      add("cross-repo/bench-products-unreadable", "error", `oversight-bench/${benchConfig.manifestFile}`, "products block is missing or parsed to zero entries");
+    } else {
       const map = { dirgha: "dirgha", arniko: "arniko", lokahi: "lokahi", abundance: "abundance", savvy: "savvy", machine_mail: "machine-mail", hetu: "Hetu", science: "science" };
       for (const [key, repo] of Object.entries(map)) {
         const recorded = products[key]?.version;
+        if (!recorded || !config.repos?.[repo]) continue;
         const siblingVersion = canonicalOf(repo);
-        if (recorded && siblingVersion && recorded !== siblingVersion) {
+        if (!siblingVersion) {
+          add("cross-repo/sibling-missing", "warning", `oversight-bench/${benchConfig.manifestFile}`, `products.${key}.version is ${recorded}, but ${repo} is not checked out`);
+          continue;
+        }
+        if (recorded !== siblingVersion) {
           add("cross-repo/bench-product-drift", "error", `oversight-bench/${benchConfig.manifestFile}`, `products.${key}.version is ${recorded}, ${repo} is ${siblingVersion}`);
         }
       }

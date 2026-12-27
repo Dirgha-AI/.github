@@ -4,9 +4,8 @@ name: Truth Sheet
 # map, drift findings and evidence pointers in one Markdown file, uploaded as
 # the `truth-sheet` artifact and written to the run summary.
 #
-# The internal copy (all eight repositories, including the private
-# oversight-bench) is generated on the always-on dock and written to the
-# captain drive at dashboards/truth-sheet.md.
+# The internal copy adds the private repository and is published to the
+# internal dashboard.
 
 on:
   schedule:

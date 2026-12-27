@@ -46,7 +46,7 @@ test("renders a clean Truth Sheet with versions, module map, findings and eviden
   assert.equal(result.ok, true, result.errors.map((e) => e.message).join("; "));
   const sheet = renderTruthSheet({ workspaceResult: result, config, generatedAt: "2026-12-27T06:00:00Z" });
   assert.match(sheet, /^# Dirgha Truth Sheet — 2026-12-27 \(06:00 UTC\)/);
-  assert.match(sheet, /\*\*Status:\*\* 5\/5 repos clean · no cross-repo drift/);
+  assert.match(sheet, /\*\*Status:\*\* 5\/5 repos pass per-repo gate · no cross-repo drift/);
   assert.match(sheet, /\| dirgha \| Dirgha \(`@dirgha\/code`\) \| 2\.2\.8 \| `package\.json` \|/);
   assert.match(sheet, /\| arniko \| Arniko \(`@dirgha\/arniko`\) \| 0\.3\.0 \|/);
   assert.match(sheet, /\| guard \| bundled \| 1\.3\.3 \| lokahi \| 1\.3\.3 \| yes \|/);
@@ -66,7 +66,7 @@ test("reports cross-repo drift and baselined warnings in the sheet", (t) => {
   const result = checkWorkspace({ workspace, config, today: "2026-12-27" });
   assert.equal(result.ok, false);
   const sheet = renderTruthSheet({ workspaceResult: result, config, generatedAt: "2026-12-27T06:00:00Z" });
-  assert.match(sheet, /\*\*Status:\*\* 5\/5 repos clean · 2 cross-repo drift findings/);
+  assert.match(sheet, /\*\*Status:\*\* 5\/5 repos pass per-repo gate · 2 cross-repo drift findings/);
   assert.match(sheet, /### Cross-repo \(2\)/);
   assert.match(sheet, /products\.dirgha\.version is 2\.0\.3, dirgha is 2\.2\.8/);
   assert.match(sheet, /products\.arniko\.version is 0\.2\.2, arniko is 0\.3\.0/);
@@ -81,7 +81,7 @@ test("lists a missing (private) repository as skipped", (t) => {
   const result = checkWorkspace({ workspace, config, today: "2026-12-27" });
   const sheet = renderTruthSheet({ workspaceResult: result, config, generatedAt: "2026-12-27T06:00:00Z" });
   assert.match(sheet, /\| oversight-bench \| OversightBench \| — \| not checked out \| — \| — \| skipped \(private repo\) \|/);
-  assert.match(sheet, /4\/5 repos clean/);
+  assert.match(sheet, /4\/5 repos pass per-repo gate/);
 });
 
 test("diffSheets reports version, module and finding changes", (t) => {
@@ -155,4 +155,18 @@ test("--git-info supplies head and tag data when the workspace has no git metada
   assert.equal(run.status, 0, run.stderr);
   const sheet = fs.readFileSync(out, "utf8");
   assert.match(sheet, /\| arniko \| Arniko \(`@dirgha\/arniko`\) \| 0\.3\.0 \| `package\.json` \| v0\.2\.3 \|/);
+});
+
+test("non-baselined warnings get their own section and status count", (t) => {
+  const repos = cleanRepos();
+  repos.Hetu[".github/workflows/drift-gate.yml"] = "name: Drift gate\n";
+  const config = testConfig();
+  config.repos.Hetu.naming.find((rule) => rule.id === "legacy-hetu-name").allow.push({ file: "docs/gone.md", reason: "no longer exists" });
+  const workspace = makeWorkspace(t, repos);
+  const result = checkWorkspace({ workspace, config, today: "2026-12-27" });
+  const sheet = renderTruthSheet({ workspaceResult: result, config, generatedAt: "2026-12-27T06:00:00Z" });
+  assert.match(sheet, /### Baselined \(2\)/);
+  assert.match(sheet, /### Warnings \(1\)/);
+  assert.match(sheet, /naming\/allowlist-stale/);
+  assert.match(sheet, /2 baselined warnings · 1 warning/);
 });

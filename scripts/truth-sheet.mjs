@@ -192,13 +192,15 @@ export function renderTruthSheet({ workspaceResult, config, generatedAt, previou
 
   const repoErrors = workspaceResult.repos.reduce((n, r) => n + r.errors.length, 0);
   const crossErrors = workspaceResult.crossRepo.filter((f) => f.severity === "error").length;
-  const baselined = workspaceResult.warnings.length;
+  const baselinedWarnings = workspaceResult.warnings.filter((f) => f.rule.endsWith("/baselined"));
+  const otherWarnings = workspaceResult.warnings.filter((f) => !f.rule.endsWith("/baselined"));
   const clean = workspaceResult.repos.filter((r) => r.ok).length;
   const total = workspaceResult.repos.length + workspaceResult.missing.length;
-  const statusBits = [`${clean}/${total} repos clean`];
+  const statusBits = [`${clean}/${total} repos pass per-repo gate`];
   statusBits.push(crossErrors ? `${crossErrors} cross-repo drift finding${crossErrors === 1 ? "" : "s"}` : "no cross-repo drift");
   if (repoErrors) statusBits.push(`${repoErrors} per-repo error${repoErrors === 1 ? "" : "s"}`);
-  if (baselined) statusBits.push(`${baselined} baselined warning${baselined === 1 ? "" : "s"}`);
+  if (baselinedWarnings.length) statusBits.push(`${baselinedWarnings.length} baselined warning${baselinedWarnings.length === 1 ? "" : "s"}`);
+  if (otherWarnings.length) statusBits.push(`${otherWarnings.length} warning${otherWarnings.length === 1 ? "" : "s"}`);
   lines.push(`**Status:** ${statusBits.join(" · ")}`);
   lines.push("");
 
@@ -253,14 +255,19 @@ export function renderTruthSheet({ workspaceResult, config, generatedAt, previou
     for (const f of repoErrorsList) lines.push(`- **${f.repo}** \`${f.rule}\` \`${f.file}\` — ${f.message}`);
     lines.push("");
   }
-  const warningsList = workspaceResult.warnings;
-  if (warningsList.length) {
-    lines.push(`### Baselined (${warningsList.length})`);
+  if (baselinedWarnings.length) {
+    lines.push(`### Baselined (${baselinedWarnings.length})`);
     lines.push("");
-    for (const f of warningsList) lines.push(`- **${f.repo}** \`${f.file}\` — ${f.message}`);
+    for (const f of baselinedWarnings) lines.push(`- **${f.repo}** \`${f.file}\` — ${f.message}`);
     lines.push("");
   }
-  if (!crossErrorsList.length && !repoErrorsList.length && !warningsList.length) {
+  if (otherWarnings.length) {
+    lines.push(`### Warnings (${otherWarnings.length})`);
+    lines.push("");
+    for (const f of otherWarnings) lines.push(`- **${f.repo}** \`${f.rule}\` \`${f.file}\` — ${f.message}`);
+    lines.push("");
+  }
+  if (!crossErrorsList.length && !repoErrorsList.length && !baselinedWarnings.length && !otherWarnings.length) {
     lines.push("No drift findings.");
     lines.push("");
   }

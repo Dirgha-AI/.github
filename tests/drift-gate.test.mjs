@@ -27,11 +27,23 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.join(HERE, "..", "scripts", "drift-gate.mjs");
 const REAL_CONFIG = path.join(HERE, "..", "config", "repos.json");
 
-test("the real config validates", () => {
+test("the real config validates and covers the seven public flagship repositories", () => {
   const config = loadConfig(REAL_CONFIG);
   assert.deepEqual(validateConfig(config), []);
-  for (const name of ["dirgha", "arniko", "lokahi", "savvy", "Hetu", "abundance", "oversight-bench", "sancho"]) {
+  for (const name of ["dirgha", "arniko", "lokahi", "savvy", "Hetu", "abundance", "sancho"]) {
     assert.ok(config.repos[name], `config has ${name}`);
+  }
+  assert.equal(config.repos["oversight-bench"], undefined, "the private repository keeps its own rule file");
+});
+
+test("the real config allows the drift-gate workflow file in every repository with a workflow-names rule", () => {
+  const config = loadConfig(REAL_CONFIG);
+  for (const [name, repo] of Object.entries(config.repos)) {
+    for (const rule of repo.naming ?? []) {
+      if (rule.kind !== "workflow-names") continue;
+      const allowed = (rule.allow ?? []).includes("drift-gate.yml") || new RegExp(rule.pattern).test("drift-gate.yml");
+      assert.ok(allowed, `${name}: drift-gate.yml must pass the workflow-names rule`);
+    }
   }
 });
 
@@ -147,7 +159,7 @@ test("naming drift: legacy Hetu workflow name, forbidden name, allowlist, stale 
   assert.ok(result.warnings.some((w) => w.rule === "naming/baselined" && w.file === "docs/history.md"));
 
   const config = testConfig();
-  config.repos.Hetu.naming[2].allow.push({ file: "docs/gone.md", reason: "no longer exists" });
+  config.repos.Hetu.naming.find((rule) => rule.id === "legacy-hetu-name").allow.push({ file: "docs/gone.md", reason: "no longer exists" });
   const stale = checkRepo({ root, name: "Hetu", config, today: "2026-12-27" });
   assert.ok(stale.warnings.some((w) => w.rule === "naming/allowlist-stale"));
 });
@@ -231,4 +243,96 @@ test("yaml-counts: task_count must match the task files and target_task_count th
   const result = checkRepo({ root, name: "oversight-bench", config: testConfig(), today: "2026-12-27" });
   assert.equal(result.ok, false);
   assert.ok(result.errors.some((e) => e.rule === "manifest/count-drift" && /task_count is 3, tasks\/\*\*\/\*\.json has 2/.test(e.message)));
+});
+
+test("block-style YAML products are parsed and drift is still reported", (t) => {
+  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "drift-gate-ws-"));
+  t.after(() => fs.rmSync(workspace, { recursive: true, force: true }));
+  const write = (name, files) => {
+    for (const [rel, content] of Object.entries(files)) {
+      const target = path.join(workspace, name, rel);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, typeof content === "string" ? content : JSON.stringify(content, null, 2));
+    }
+  };
+  write("dirgha", dirghaFiles("2.2.8", "1.3.3", "0.3.0"));
+  write("arniko", arnikoFiles("0.3.0"));
+  write("lokahi", lokahiFiles("1.3.3"));
+  write("Hetu", hetuFiles("0.1.0"));
+  const blockBench = benchFiles("1.0.0", "2.2.8", "0.3.0");
+  blockBench["manifest.yaml"] = `schema: oversightbench.manifest/v1
+bench_version: 1.0.0
+dataset_version: "2026-12-27"
+task_count: 2
+target_task_count: 1000
+tracks: 10
+products:
+  dirgha:
+    version: "2.0.3"
+    commit: "abc"
+    repo: "Dirgha-AI/dirgha"
+  arniko:
+    tag: "v0.3.0"
+    version: "0.3.0"
+    commit: "def"
+    repo: "Dirgha-AI/arniko"
+  lokahi:
+    version: "1.3.3"
+    commit: "ghi"
+    repo: "Dirgha-AI/lokahi"
+scoring:
+  weights: {security: 0.35}
+arms:
+  a: {name: unguarded}
+`;
+  write("oversight-bench", blockBench);
+  const result = checkWorkspace({ workspace, config: testConfig(), today: "2026-12-27" });
+  assert.ok(result.crossRepo.some((f) => f.rule === "cross-repo/bench-product-drift" && /products\.dirgha\.version is 2\.0\.3, dirgha is 2\.2\.8/.test(f.message)), JSON.stringify(result.crossRepo));
+});
+
+test("a products block that parses to zero entries fails loudly", (t) => {
+  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "drift-gate-ws-"));
+  t.after(() => fs.rmSync(workspace, { recursive: true, force: true }));
+  const write = (name, files) => {
+    for (const [rel, content] of Object.entries(files)) {
+      const target = path.join(workspace, name, rel);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, typeof content === "string" ? content : JSON.stringify(content, null, 2));
+    }
+  };
+  write("dirgha", dirghaFiles());
+  write("arniko", arnikoFiles());
+  write("lokahi", lokahiFiles());
+  write("Hetu", hetuFiles());
+  const emptyBench = benchFiles("1.0.0", "2.2.8", "0.3.0");
+  emptyBench["manifest.yaml"] = emptyBench["manifest.yaml"].replace(/products:\n(?:  .*\n)+/, "products:\n");
+  write("oversight-bench", emptyBench);
+  const result = checkWorkspace({ workspace, config: testConfig(), today: "2026-12-27" });
+  assert.ok(result.crossRepo.some((f) => f.rule === "cross-repo/bench-products-unreadable"));
+});
+
+test("naming/regex catches SBOM name drift", (t) => {
+  const files = hetuFiles();
+  files["hetu-subnet/tools/sbom.py"] = `APPLICATION_VERSION = "0.1.0"\nAPPLICATION_NAME = "hetu"\nTOOL_NAME = "dirgha-witness-sbom"\n`;
+  const root = makeTree(t, files);
+  const result = checkRepo({ root, name: "Hetu", config: testConfig(), today: "2026-12-27" });
+  assert.ok(result.errors.some((e) => e.rule === "naming/regex" && /APPLICATION_NAME/.test(e.message)));
+});
+
+test("pip install collision pattern catches variants and ignores dirgha-savvy", (t) => {
+  const config = testConfig();
+  config.repos.dirgha.naming.push({
+    kind: "forbidden",
+    id: "pypi-collision-install-hint",
+    message: "unrelated PyPI name",
+    files: ["docs/*.md"],
+    pattern: "(?:pip3?|uv pip)\\s+install\\s+(?:-[A-Za-z]+(?:\\s+\\S+)?\\s+)*[\"']?(hetu|abundance|savvy)(?![\\w-])",
+  });
+  const files = dirghaFiles();
+  files["docs/install.md"] = "pip install dirgha-savvy\npip3 install hetu\npip install -U 'savvy'\nuv pip install abundance\npip install --require-hashes -r hetu-subnet/requirements.txt\npip install dirgha-savvy (0.2.0) then dirgha savvy enable\n";
+  const root = makeTree(t, files);
+  const result = checkRepo({ root, name: "dirgha", config, today: "2026-12-27" });
+  const hits = result.errors.filter((e) => e.rule === "naming/pypi-collision-install-hint");
+  assert.equal(hits.length, 3, hits.map((h) => h.message).join("; "));
+  assert.ok(!hits.some((h) => /dirgha-savvy/.test(h.message)));
 });

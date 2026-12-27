@@ -79,7 +79,9 @@ export function testConfig() {
         manifests: [{ kind: "package-name", file: "pyproject.toml", expected: "dirgha-witness" }],
         naming: [
           { kind: "package-name", file: "pyproject.toml", expected: "dirgha-witness" },
-          { kind: "workflow-names", glob: ".github/workflows/*.yml", pattern: "^dirgha-witness-.*\\.yml$", allow: ["release.yml"] },
+          { kind: "regex", label: "SBOM APPLICATION_NAME", file: "hetu-subnet/tools/sbom.py", pattern: "APPLICATION_NAME = \"([^\"]+)\"", expected: "dirgha-witness" },
+          { kind: "regex", label: "SBOM TOOL_NAME", file: "hetu-subnet/tools/sbom.py", pattern: "TOOL_NAME = \"([^\"]+)\"", expected: "dirgha-witness-sbom" },
+          { kind: "workflow-names", glob: ".github/workflows/*.yml", pattern: "^dirgha-witness-.*\\.yml$", allow: ["release.yml", "drift-gate.yml"] },
           {
             kind: "forbidden",
             id: "legacy-hetu-name",
@@ -169,9 +171,10 @@ export function lokahiFiles(version = "1.3.3") {
 export function hetuFiles(version = "0.1.0") {
   return {
     "pyproject.toml": `[project]\nname = "dirgha-witness"\nversion = "${version}"\n`,
-    "hetu-subnet/tools/sbom.py": `APPLICATION_VERSION = "${version}"\n`,
+    "hetu-subnet/tools/sbom.py": `APPLICATION_VERSION = "${version}"\nAPPLICATION_NAME = "dirgha-witness"\nTOOL_NAME = "dirgha-witness-sbom"\n`,
     ".github/workflows/dirgha-witness-ci.yml": "name: ci\n",
     ".github/workflows/release.yml": "name: release\n",
+    ".github/workflows/drift-gate.yml": "name: Drift gate\n",
     "docs/history.md": "old `hetu-replay:verify` transcript\n",
     "CHANGELOG.md": "## Unreleased\n\n- was `hetu-subnet/hetu`\n",
     "README.md": "# Dirgha Witness\n",

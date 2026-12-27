@@ -4,8 +4,22 @@
   "naming": {
     "product": "Dirgha",
     "moduleDisplayPrefix": "Dirgha",
-    "repoAliases": ["dirgha", "lokahi", "hetu", "abundance", "machine-mail", "savvy", "arniko", "sancho", "science"],
-    "forbiddenInstallHints": ["pip install hetu", "pip install abundance", "pip install savvy"]
+    "repoAliases": [
+      "dirgha",
+      "lokahi",
+      "hetu",
+      "abundance",
+      "machine-mail",
+      "savvy",
+      "arniko",
+      "sancho",
+      "science"
+    ],
+    "forbiddenInstallHints": [
+      "pip install hetu",
+      "pip install abundance",
+      "pip install savvy"
+    ]
   },
   "moduleRepos": {
     "guard": "lokahi",
@@ -23,16 +37,72 @@
       "product": "Dirgha",
       "package": "@dirgha/code",
       "visibility": "public",
-      "canonical": { "file": "package.json", "kind": "json", "pointer": "/version" },
+      "canonical": {
+        "file": "package.json",
+        "kind": "json",
+        "pointer": "/version"
+      },
       "versionSources": [
-        { "id": "desktop-package", "file": "desktop/package.json", "kind": "json", "pointer": "/version" },
-        { "id": "desktop-tauri", "file": "desktop/src-tauri/tauri.conf.json", "kind": "json", "pointer": "/version" },
-        { "id": "modules-manifest", "file": "modules.manifest.json", "kind": "modules-manifest", "ids": ["dirgha", "avatars", "receipts", "jobs"] },
-        { "id": "compat-manifest", "file": "docs/compatibility/manifest-*.json", "kind": "compat-manifest", "pointer": "/dirgha/version" },
-        { "id": "lab-packages", "file": "packages/lab-*/package.json", "kind": "glob-json", "pointer": "/version", "canonicalFile": "packages/lab-sdk/package.json" },
-        { "id": "cargo-workspace", "file": "Cargo.toml", "kind": "regex", "pattern": "\\[workspace\\.package\\][\\s\\S]*?^version\\s*=\\s*\"([^\"]+)\"", "flags": "m", "independent": true, "label": "kernel", "note": "Rust kernel version is independent (docs/RELEASES.md: a Cargo workspace at a different version stays visible)" }
+        {
+          "id": "desktop-package",
+          "file": "desktop/package.json",
+          "kind": "json",
+          "pointer": "/version"
+        },
+        {
+          "id": "desktop-tauri",
+          "file": "desktop/src-tauri/tauri.conf.json",
+          "kind": "json",
+          "pointer": "/version"
+        },
+        {
+          "id": "modules-manifest",
+          "file": "modules.manifest.json",
+          "kind": "modules-manifest",
+          "ids": [
+            "dirgha",
+            "avatars",
+            "receipts",
+            "jobs"
+          ]
+        },
+        {
+          "id": "compat-manifest",
+          "file": "docs/compatibility/manifest-*.json",
+          "kind": "compat-manifest",
+          "pointer": "/dirgha/version"
+        },
+        {
+          "id": "lab-packages",
+          "file": "packages/lab-*/package.json",
+          "kind": "glob-json",
+          "pointer": "/version",
+          "canonicalFile": "packages/lab-sdk/package.json"
+        },
+        {
+          "id": "cargo-workspace",
+          "file": "Cargo.toml",
+          "kind": "regex",
+          "pattern": "\\[workspace\\.package\\][\\s\\S]*?^version\\s*=\\s*\"([^\"]+)\"",
+          "flags": "m",
+          "independent": true,
+          "label": "kernel",
+          "note": "Rust kernel version is independent (docs/RELEASES.md: a Cargo workspace at a different version stays visible)"
+        },
+        {
+          "id": "mobile-package",
+          "file": "mobile/package.json",
+          "kind": "json",
+          "pointer": "/version",
+          "independent": true,
+          "label": "mobile",
+          "note": "mobile app package version is independent of the CLI release train"
+        }
       ],
-      "changelog": { "file": "CHANGELOG.md", "format": "bracket-dash" },
+      "changelog": {
+        "file": "CHANGELOG.md",
+        "format": "bracket-dash"
+      },
       "manifests": [
         {
           "kind": "modules-manifest",
@@ -43,23 +113,81 @@
         }
       ],
       "naming": [
-        { "kind": "package-name", "file": "package.json", "expected": "@dirgha/code" },
+        {
+          "kind": "package-name",
+          "file": "package.json",
+          "expected": "@dirgha/code"
+        },
         {
           "kind": "forbidden",
           "id": "pypi-collision-install-hint",
           "message": "PyPI names hetu, abundance and savvy belong to unrelated packages; use dirgha-witness, dirgha-savvy or scoped npm names",
-          "files": ["README.md", "docs/*.md"],
-          "pattern": "pip install (hetu|abundance|savvy)\\b"
+          "files": [
+            "README.md",
+            "docs/*.md"
+          ],
+          "pattern": "(?:pip3?|uv pip)\\s+install\\s+(?:-[A-Za-z]+(?:\\s+\\S+)?\\s+)*[\"']?(hetu|abundance|savvy)(?![\\w-])"
         }
       ],
       "docs": [
-        { "kind": "exists", "files": ["README.md", "CHANGELOG.md", "LICENSE", "docs/MODULES.md", "docs/RELEASES.md", "docs/compatibility/README.md", "docs/EVIDENCE-INDEX.md"] },
-        { "kind": "version-claim", "label": "compatibility matrix Dirgha row", "file": "docs/compatibility/README.md", "pattern": "^\\|\\s*Dirgha\\s*\\|\\s*([0-9]+\\.[0-9]+\\.[0-9]+)\\s*\\|", "flags": "m", "expected": "canonical" },
-        { "kind": "version-claim", "label": "compatibility matrix Arniko row", "file": "docs/compatibility/README.md", "pattern": "^\\|\\s*Arniko\\s*\\|\\s*([0-9]+\\.[0-9]+\\.[0-9]+)", "flags": "m", "expected": "module:scan" },
-        { "kind": "version-claim", "label": "compatibility matrix Lokahi row", "file": "docs/compatibility/README.md", "pattern": "^\\|\\s*Lokahi\\s*\\|\\s*([0-9]+\\.[0-9]+\\.[0-9]+)", "flags": "m", "expected": "module:guard" },
-        { "kind": "version-claim", "label": "compatibility matrix Abundance row", "file": "docs/compatibility/README.md", "pattern": "^\\|\\s*Abundance\\s*\\|\\s*([0-9]+\\.[0-9]+\\.[0-9]+)", "flags": "m", "expected": "module:pay" },
-        { "kind": "version-claim", "label": "security overview release pointer", "file": "docs/security/OVERVIEW.md", "pattern": "`CHANGELOG\\.md`: `([0-9]+\\.[0-9]+\\.[0-9]+)`", "expected": "canonical" },
-        { "kind": "version-claim", "label": "data-flow release pointer", "file": "docs/security/DATA-FLOW.md", "pattern": "`CHANGELOG\\.md` ([0-9]+\\.[0-9]+\\.[0-9]+)", "expected": "canonical" },
+        {
+          "kind": "exists",
+          "files": [
+            "README.md",
+            "CHANGELOG.md",
+            "LICENSE",
+            "docs/MODULES.md",
+            "docs/RELEASES.md",
+            "docs/compatibility/README.md",
+            "docs/EVIDENCE-INDEX.md"
+          ]
+        },
+        {
+          "kind": "version-claim",
+          "label": "compatibility matrix Dirgha row",
+          "file": "docs/compatibility/README.md",
+          "pattern": "^\\|\\s*Dirgha\\s*\\|\\s*([0-9]+\\.[0-9]+\\.[0-9]+)\\s*\\|",
+          "flags": "m",
+          "expected": "canonical"
+        },
+        {
+          "kind": "version-claim",
+          "label": "compatibility matrix Arniko row",
+          "file": "docs/compatibility/README.md",
+          "pattern": "^\\|\\s*Arniko\\s*\\|\\s*([0-9]+\\.[0-9]+\\.[0-9]+)",
+          "flags": "m",
+          "expected": "module:scan"
+        },
+        {
+          "kind": "version-claim",
+          "label": "compatibility matrix Lokahi row",
+          "file": "docs/compatibility/README.md",
+          "pattern": "^\\|\\s*Lokahi\\s*\\|\\s*([0-9]+\\.[0-9]+\\.[0-9]+)",
+          "flags": "m",
+          "expected": "module:guard"
+        },
+        {
+          "kind": "version-claim",
+          "label": "compatibility matrix Abundance row",
+          "file": "docs/compatibility/README.md",
+          "pattern": "^\\|\\s*Abundance\\s*\\|\\s*([0-9]+\\.[0-9]+\\.[0-9]+)",
+          "flags": "m",
+          "expected": "module:pay"
+        },
+        {
+          "kind": "version-claim",
+          "label": "security overview release pointer",
+          "file": "docs/security/OVERVIEW.md",
+          "pattern": "`CHANGELOG\\.md`: `([0-9]+\\.[0-9]+\\.[0-9]+)`",
+          "expected": "canonical"
+        },
+        {
+          "kind": "version-claim",
+          "label": "data-flow release pointer",
+          "file": "docs/security/DATA-FLOW.md",
+          "pattern": "`CHANGELOG\\.md` ([0-9]+\\.[0-9]+\\.[0-9]+)",
+          "expected": "canonical"
+        },
         {
           "kind": "version-claim",
           "label": "security questionnaire last-reviewed pointer",
@@ -75,222 +203,606 @@
           ]
         }
       ],
-      "evidence": ["docs/EVIDENCE-INDEX.md", "docs/validation/evidence/eval-gate.json", "docs/compatibility/README.md", "docs/security/OVERVIEW.md"]
+      "evidence": [
+        "docs/EVIDENCE-INDEX.md",
+        "docs/validation/evidence/eval-gate.json",
+        "docs/compatibility/README.md",
+        "docs/security/OVERVIEW.md"
+      ]
     },
     "arniko": {
       "repo": "Dirgha-AI/arniko",
       "product": "Arniko",
       "package": "@dirgha/arniko",
       "visibility": "public",
-      "canonical": { "file": "package.json", "kind": "json", "pointer": "/version" },
+      "canonical": {
+        "file": "package.json",
+        "kind": "json",
+        "pointer": "/version"
+      },
       "versionSources": [
-        { "id": "cargo-workspace", "file": "Cargo.toml", "kind": "regex", "pattern": "^version = \"([^\"]+)\"", "flags": "m" },
-        { "id": "vscode-extension", "file": "editors/vscode/package.json", "kind": "json", "pointer": "/version" },
-        { "id": "website-package", "file": "website/package.json", "kind": "json", "pointer": "/version" },
-        { "id": "action-default", "file": "action.yml", "kind": "regex", "pattern": "^\\s{2}version:\\s*\\n(?:.*\\n){0,6}?\\s{4}default: \"([^\"]+)\"", "flags": "m" },
-        { "id": "health-endpoint", "file": "src/app.ts", "kind": "regex", "pattern": "service: 'arniko',\\s*\\n\\s*version: '([^']+)'" },
-        { "id": "sarif-driver", "file": "src/api/routes.ts", "kind": "regex", "pattern": "name: 'Arniko',\\s*\\n\\s*version: '([^']+)'" },
-        { "id": "action-installer", "file": "src/ci/github-action.ts", "kind": "regex", "pattern": "RELEASE_VERSION = '([^']+)'" },
-        { "id": "homebrew-formula", "file": "packaging/homebrew/arniko.rb", "kind": "regex", "pattern": "releases/download/v([0-9]+\\.[0-9]+\\.[0-9]+)/" },
-        { "id": "distribution-docs", "file": "docs/distribution.md", "kind": "regex", "pattern": "dirgha-arniko-([0-9]+\\.[0-9]+\\.[0-9]+)\\.tgz" },
-        { "id": "ci-docs", "file": "docs/ci.md", "kind": "regex", "pattern": "dirgha-arniko-([0-9]+\\.[0-9]+\\.[0-9]+)\\.tgz" },
-        { "id": "website-docs", "file": "website/docs/index.md", "kind": "regex", "pattern": "at ([0-9]+\\.[0-9]+\\.[0-9]+)\\." },
-        { "id": "deploy-operator", "file": "deploy/operator/deployment.yaml", "kind": "regex", "pattern": "image: dirgha/arniko:([0-9]+\\.[0-9]+\\.[0-9]+)" },
-        { "id": "cargo-lock-dtrack", "file": "Cargo.lock", "kind": "regex", "pattern": "name = \"dtrack-rs\"\\nversion = \"([^\"]+)\"" }
+        {
+          "id": "cargo-workspace",
+          "file": "Cargo.toml",
+          "kind": "regex",
+          "pattern": "^version = \"([^\"]+)\"",
+          "flags": "m"
+        },
+        {
+          "id": "vscode-extension",
+          "file": "editors/vscode/package.json",
+          "kind": "json",
+          "pointer": "/version"
+        },
+        {
+          "id": "website-package",
+          "file": "website/package.json",
+          "kind": "json",
+          "pointer": "/version"
+        },
+        {
+          "id": "action-default",
+          "file": "action.yml",
+          "kind": "regex",
+          "pattern": "^\\s{2}version:\\s*\\n(?:.*\\n){0,6}?\\s{4}default: \"([^\"]+)\"",
+          "flags": "m"
+        },
+        {
+          "id": "health-endpoint",
+          "file": "src/app.ts",
+          "kind": "regex",
+          "pattern": "service: 'arniko',\\s*\\n\\s*version: '([^']+)'"
+        },
+        {
+          "id": "sarif-driver",
+          "file": "src/api/routes.ts",
+          "kind": "regex",
+          "pattern": "name: 'Arniko',\\s*\\n\\s*version: '([^']+)'"
+        },
+        {
+          "id": "action-installer",
+          "file": "src/ci/github-action.ts",
+          "kind": "regex",
+          "pattern": "RELEASE_VERSION = '([^']+)'"
+        },
+        {
+          "id": "homebrew-formula",
+          "file": "packaging/homebrew/arniko.rb",
+          "kind": "regex",
+          "pattern": "releases/download/v([0-9]+\\.[0-9]+\\.[0-9]+)/"
+        },
+        {
+          "id": "distribution-docs",
+          "file": "docs/distribution.md",
+          "kind": "regex",
+          "pattern": "dirgha-arniko-([0-9]+\\.[0-9]+\\.[0-9]+)\\.tgz"
+        },
+        {
+          "id": "ci-docs",
+          "file": "docs/ci.md",
+          "kind": "regex",
+          "pattern": "dirgha-arniko-([0-9]+\\.[0-9]+\\.[0-9]+)\\.tgz"
+        },
+        {
+          "id": "website-docs",
+          "file": "website/docs/index.md",
+          "kind": "regex",
+          "pattern": "at ([0-9]+\\.[0-9]+\\.[0-9]+)\\."
+        },
+        {
+          "id": "deploy-operator",
+          "file": "deploy/operator/deployment.yaml",
+          "kind": "regex",
+          "pattern": "image: dirgha/arniko:([0-9]+\\.[0-9]+\\.[0-9]+)"
+        },
+        {
+          "id": "cargo-lock-dtrack",
+          "file": "Cargo.lock",
+          "kind": "regex",
+          "pattern": "name = \"dtrack-rs\"\\nversion = \"([^\"]+)\""
+        }
       ],
-      "changelog": { "file": "CHANGELOG.md", "format": "bracket-dash" },
+      "changelog": {
+        "file": "CHANGELOG.md",
+        "format": "bracket-dash"
+      },
       "manifests": [
-        { "kind": "package-name", "file": "package.json", "expected": "@dirgha/arniko" },
-        { "kind": "package-name", "file": "editors/vscode/package.json", "expected": "arniko" },
-        { "kind": "package-name", "file": "website/package.json", "expected": "@dirgha/arniko-docs" }
+        {
+          "kind": "package-name",
+          "file": "package.json",
+          "expected": "@dirgha/arniko"
+        },
+        {
+          "kind": "package-name",
+          "file": "editors/vscode/package.json",
+          "expected": "arniko"
+        },
+        {
+          "kind": "package-name",
+          "file": "website/package.json",
+          "expected": "@dirgha/arniko-docs"
+        }
       ],
       "naming": [
-        { "kind": "package-name", "file": "package.json", "expected": "@dirgha/arniko" }
+        {
+          "kind": "package-name",
+          "file": "package.json",
+          "expected": "@dirgha/arniko"
+        }
       ],
       "docs": [
-        { "kind": "exists", "files": ["README.md", "CHANGELOG.md", "LICENSE", "docs/ci.md", "docs/distribution.md", "docs/regulatory-mapping.md", "docs/verification.md"] },
-        { "kind": "file-versioned", "pattern": "RELEASE-NOTES-v{version}.md" }
+        {
+          "kind": "exists",
+          "files": [
+            "README.md",
+            "CHANGELOG.md",
+            "LICENSE",
+            "docs/ci.md",
+            "docs/distribution.md",
+            "docs/regulatory-mapping.md",
+            "docs/verification.md"
+          ]
+        },
+        {
+          "kind": "file-versioned",
+          "pattern": "RELEASE-NOTES-v{version}.md"
+        }
       ],
-      "evidence": ["docs/regulatory-mapping.md", "docs/verification.md", "docs/benchmark-owasp-python.md", "docs/benchmark-owasp-java.md", "docs/benchmark-real-repos.md"]
+      "evidence": [
+        "docs/regulatory-mapping.md",
+        "docs/verification.md",
+        "docs/benchmark-owasp-python.md",
+        "docs/benchmark-owasp-java.md",
+        "docs/benchmark-real-repos.md"
+      ]
     },
     "lokahi": {
       "repo": "Dirgha-AI/lokahi",
       "product": "Lokahi",
       "package": "lokahi",
       "visibility": "public",
-      "canonical": { "file": "pyproject.toml", "kind": "regex", "pattern": "^version = \"([^\"]+)\"", "flags": "m" },
+      "canonical": {
+        "file": "pyproject.toml",
+        "kind": "regex",
+        "pattern": "^version = \"([^\"]+)\"",
+        "flags": "m"
+      },
       "versionSources": [
-        { "id": "package-version", "file": "tools/lokahi.py", "kind": "regex", "pattern": "__version__ = \"([^\"]+)\"" },
-        { "id": "citation", "file": "CITATION.cff", "kind": "regex", "pattern": "^version:\\s*([0-9]+\\.[0-9]+\\.[0-9]+)", "flags": "m", "independent": true, "label": "citation", "note": "paper citation metadata (date-released 2026-11-19), not the package version" },
-        { "id": "dak-crate", "file": "dak/Cargo.toml", "kind": "regex", "pattern": "^version = \"([^\"]+)\"", "flags": "m", "independent": true, "label": "dak crate" },
-        { "id": "wasm-preflight-crate", "file": "tools/wasm_preflight/Cargo.toml", "kind": "regex", "pattern": "^version = \"([^\"]+)\"", "flags": "m", "independent": true, "label": "wasm preflight crate" }
+        {
+          "id": "package-version",
+          "file": "tools/lokahi.py",
+          "kind": "regex",
+          "pattern": "__version__ = \"([^\"]+)\""
+        },
+        {
+          "id": "citation",
+          "file": "CITATION.cff",
+          "kind": "regex",
+          "pattern": "^version:\\s*([0-9]+\\.[0-9]+\\.[0-9]+)",
+          "flags": "m",
+          "independent": true,
+          "label": "citation",
+          "note": "paper citation metadata (date-released 2026-11-19), not the package version"
+        },
+        {
+          "id": "dak-crate",
+          "file": "dak/Cargo.toml",
+          "kind": "regex",
+          "pattern": "^version = \"([^\"]+)\"",
+          "flags": "m",
+          "independent": true,
+          "label": "dak crate"
+        },
+        {
+          "id": "wasm-preflight-crate",
+          "file": "tools/wasm_preflight/Cargo.toml",
+          "kind": "regex",
+          "pattern": "^version = \"([^\"]+)\"",
+          "flags": "m",
+          "independent": true,
+          "label": "wasm preflight crate"
+        }
       ],
-      "changelog": { "file": "CHANGELOG.md", "format": "v-paren" },
+      "changelog": {
+        "file": "CHANGELOG.md",
+        "format": "v-paren"
+      },
       "manifests": [
-        { "kind": "package-name", "file": "pyproject.toml", "expected": "lokahi" }
+        {
+          "kind": "package-name",
+          "file": "pyproject.toml",
+          "expected": "lokahi"
+        }
       ],
       "naming": [
-        { "kind": "package-name", "file": "pyproject.toml", "expected": "lokahi" }
+        {
+          "kind": "package-name",
+          "file": "pyproject.toml",
+          "expected": "lokahi"
+        }
       ],
       "docs": [
-        { "kind": "exists", "files": ["README.md", "CHANGELOG.md", "LICENSE", "STATUS.md", "BUGS.md", "docs/releasing-pypi.md"] }
+        {
+          "kind": "exists",
+          "files": [
+            "README.md",
+            "CHANGELOG.md",
+            "LICENSE",
+            "STATUS.md",
+            "BUGS.md",
+            "docs/releasing-pypi.md"
+          ]
+        }
       ],
-      "evidence": ["STATUS.md", "conformance", "docs/releasing-pypi.md"]
+      "evidence": [
+        "STATUS.md",
+        "conformance",
+        "docs/releasing-pypi.md"
+      ]
     },
     "savvy": {
       "repo": "Dirgha-AI/savvy",
       "product": "Savvy",
       "package": "dirgha-savvy",
       "visibility": "public",
-      "canonical": { "file": "pyproject.toml", "kind": "regex", "pattern": "^version = \"([^\"]+)\"", "flags": "m" },
+      "canonical": {
+        "file": "pyproject.toml",
+        "kind": "regex",
+        "pattern": "^version = \"([^\"]+)\"",
+        "flags": "m"
+      },
       "versionSources": [
-        { "id": "rust-crate", "file": "rust/Cargo.toml", "kind": "regex", "pattern": "^version = \"([^\"]+)\"", "flags": "m" },
-        { "id": "package-version", "file": "src/savvy/__init__.py", "kind": "regex", "pattern": "__version__ = \"([^\"]+)\"" }
+        {
+          "id": "rust-crate",
+          "file": "rust/Cargo.toml",
+          "kind": "regex",
+          "pattern": "^version = \"([^\"]+)\"",
+          "flags": "m"
+        },
+        {
+          "id": "package-version",
+          "file": "src/savvy/__init__.py",
+          "kind": "regex",
+          "pattern": "__version__ = \"([^\"]+)\""
+        }
       ],
-      "changelog": { "file": "CHANGELOG.md", "format": "bracket-dash" },
+      "changelog": {
+        "file": "CHANGELOG.md",
+        "format": "bracket-dash"
+      },
       "manifests": [
-        { "kind": "package-name", "file": "pyproject.toml", "expected": "dirgha-savvy" },
-        { "kind": "package-name", "file": "rust/Cargo.toml", "expected": "savvy" }
+        {
+          "kind": "package-name",
+          "file": "pyproject.toml",
+          "expected": "dirgha-savvy"
+        },
+        {
+          "kind": "package-name",
+          "file": "rust/Cargo.toml",
+          "expected": "savvy"
+        }
       ],
       "naming": [
-        { "kind": "package-name", "file": "pyproject.toml", "expected": "dirgha-savvy" },
+        {
+          "kind": "package-name",
+          "file": "pyproject.toml",
+          "expected": "dirgha-savvy"
+        },
         {
           "kind": "forbidden",
           "id": "pypi-collision-install-hint",
           "message": "PyPI name savvy is unrelated; install dirgha-savvy",
-          "files": ["README.md", "docs/*.md"],
-          "pattern": "pip install (hetu|abundance|savvy)\\b"
+          "files": [
+            "README.md",
+            "docs/*.md"
+          ],
+          "pattern": "(?:pip3?|uv pip)\\s+install\\s+(?:-[A-Za-z]+(?:\\s+\\S+)?\\s+)*[\"']?(hetu|abundance|savvy)(?![\\w-])"
         }
       ],
       "docs": [
-        { "kind": "exists", "files": ["README.md", "CHANGELOG.md", "LICENSE", "RELEASE.md", "docs/benchmarks.md", "docs/packaging.md"] }
+        {
+          "kind": "exists",
+          "files": [
+            "README.md",
+            "CHANGELOG.md",
+            "LICENSE",
+            "RELEASE.md",
+            "docs/benchmarks.md",
+            "docs/packaging.md"
+          ]
+        }
       ],
-      "evidence": ["docs/benchmarks.md", "docs/packaging.md", "benchmarks"]
+      "evidence": [
+        "docs/benchmarks.md",
+        "docs/packaging.md",
+        "benchmarks"
+      ]
     },
     "Hetu": {
       "repo": "Dirgha-AI/Hetu",
       "product": "Dirgha Witness",
       "package": "dirgha-witness",
       "visibility": "public",
-      "canonical": { "file": "pyproject.toml", "kind": "regex", "pattern": "^version = \"([^\"]+)\"", "flags": "m" },
+      "canonical": {
+        "file": "pyproject.toml",
+        "kind": "regex",
+        "pattern": "^version = \"([^\"]+)\"",
+        "flags": "m"
+      },
       "versionSources": [
-        { "id": "sbom-application-version", "file": "hetu-subnet/tools/sbom.py", "kind": "regex", "pattern": "APPLICATION_VERSION = \"([^\"]+)\"" },
-        { "id": "readme-version", "file": "README.md", "kind": "regex", "pattern": "Version ([0-9]+\\.[0-9]+\\.[0-9]+)" }
+        {
+          "id": "sbom-application-version",
+          "file": "hetu-subnet/tools/sbom.py",
+          "kind": "regex",
+          "pattern": "APPLICATION_VERSION = \"([^\"]+)\""
+        },
+        {
+          "id": "readme-version",
+          "file": "README.md",
+          "kind": "regex",
+          "pattern": "Version ([0-9]+\\.[0-9]+\\.[0-9]+)"
+        }
       ],
       "manifests": [
-        { "kind": "package-name", "file": "pyproject.toml", "expected": "dirgha-witness" }
+        {
+          "kind": "package-name",
+          "file": "pyproject.toml",
+          "expected": "dirgha-witness"
+        }
       ],
       "naming": [
-        { "kind": "package-name", "file": "pyproject.toml", "expected": "dirgha-witness" },
-        { "kind": "regex", "label": "SBOM APPLICATION_NAME", "file": "hetu-subnet/tools/sbom.py", "pattern": "APPLICATION_NAME = \"([^\"]+)\"", "expected": "dirgha-witness" },
-        { "kind": "regex", "label": "SBOM TOOL_NAME", "file": "hetu-subnet/tools/sbom.py", "pattern": "TOOL_NAME = \"([^\"]+)\"", "expected": "dirgha-witness-sbom" },
-        { "kind": "workflow-names", "glob": ".github/workflows/*.yml", "pattern": "^dirgha-witness-.*\\.yml$", "allow": ["release.yml"] },
+        {
+          "kind": "package-name",
+          "file": "pyproject.toml",
+          "expected": "dirgha-witness"
+        },
+        {
+          "kind": "regex",
+          "label": "SBOM APPLICATION_NAME",
+          "file": "hetu-subnet/tools/sbom.py",
+          "pattern": "APPLICATION_NAME = \"([^\"]+)\"",
+          "expected": "dirgha-witness"
+        },
+        {
+          "kind": "regex",
+          "label": "SBOM TOOL_NAME",
+          "file": "hetu-subnet/tools/sbom.py",
+          "pattern": "TOOL_NAME = \"([^\"]+)\"",
+          "expected": "dirgha-witness-sbom"
+        },
+        {
+          "kind": "workflow-names",
+          "glob": ".github/workflows/*.yml",
+          "pattern": "^dirgha-witness-.*\\.yml$",
+          "allow": [
+            "release.yml",
+            "drift-gate.yml"
+          ]
+        },
         {
           "kind": "forbidden",
           "id": "legacy-hetu-name",
           "message": "legacy Hetu CLI/image/workflow name; the CLI, SBOM, replay image and workflows are dirgha-witness (wire-format hetu-* schema ids stay)",
-          "files": [".github/workflows/*.yml", "hetu-subnet/**/*.py", "hetu-subnet/dirgha-witness", "Dockerfile*", "README.md", "docs/*.md", "CHANGELOG.md"],
+          "files": [
+            ".github/workflows/*.yml",
+            "hetu-subnet/**/*.py",
+            "hetu-subnet/dirgha-witness",
+            "Dockerfile*",
+            "README.md",
+            "docs/*.md",
+            "CHANGELOG.md"
+          ],
           "pattern": "hetu-subnet/hetu\\b|hetu-ci\\.yml|hetu-container\\.yml|hetu-sbom|hetu-replay:verify|HETU_REPLAY_IMAGE",
           "allow": [
-            { "file": "CHANGELOG.md", "reason": "rename history in the changelog" },
-            { "file": "docs/container-verify-results.md", "reason": "historical verification transcript kept with a rename note" },
-            { "file": "hetu-subnet/tests/test_container_exec.py", "contains": "HETU_REPLAY_IMAGE", "reason": "documented fallback env read kept for compatibility" }
+            {
+              "file": "CHANGELOG.md",
+              "reason": "rename history in the changelog"
+            },
+            {
+              "file": "docs/container-verify-results.md",
+              "reason": "historical verification transcript kept with a rename note"
+            },
+            {
+              "file": "hetu-subnet/tests/test_container_exec.py",
+              "contains": "HETU_REPLAY_IMAGE",
+              "reason": "documented fallback env read kept for compatibility"
+            }
           ]
         },
         {
           "kind": "forbidden",
           "id": "pypi-collision-install-hint",
           "message": "PyPI name hetu is unrelated; the CLI is dirgha-witness",
-          "files": ["README.md", "docs/*.md"],
-          "pattern": "pip install (hetu|abundance|savvy)\\b"
+          "files": [
+            "README.md",
+            "docs/*.md"
+          ],
+          "pattern": "(?:pip3?|uv pip)\\s+install\\s+(?:-[A-Za-z]+(?:\\s+\\S+)?\\s+)*[\"']?(hetu|abundance|savvy)(?![\\w-])"
         }
       ],
       "docs": [
-        { "kind": "exists", "files": ["README.md", "CHANGELOG.md", "LICENSE", "docs/cli.md", "docs/container-verify-results.md", "docs/VERDICT-DETERMINISM.md"] }
+        {
+          "kind": "exists",
+          "files": [
+            "README.md",
+            "CHANGELOG.md",
+            "LICENSE",
+            "docs/cli.md",
+            "docs/container-verify-results.md",
+            "docs/VERDICT-DETERMINISM.md"
+          ]
+        },
+        {
+          "kind": "version-claim",
+          "label": "CLI version example",
+          "file": "docs/cli.md",
+          "pattern": "Prints `dirgha-witness ([0-9]+\\.[0-9]+\\.[0-9]+)`",
+          "expected": "canonical"
+        }
       ],
-      "evidence": ["docs/container-verify-results.md", "docs/VERDICT-DETERMINISM.md", "conformance"]
+      "evidence": [
+        "docs/container-verify-results.md",
+        "docs/VERDICT-DETERMINISM.md",
+        "conformance"
+      ]
     },
     "abundance": {
       "repo": "Dirgha-AI/abundance",
       "product": "Abundance",
       "package": "@dirgha/abundance",
       "visibility": "public",
-      "canonical": { "file": "package.json", "kind": "json", "pointer": "/version" },
+      "canonical": {
+        "file": "package.json",
+        "kind": "json",
+        "pointer": "/version"
+      },
       "versionSources": [
-        { "id": "readme-tag", "file": "README.md", "kind": "regex", "pattern": "The `v([0-9]+\\.[0-9]+\\.[0-9]+)` tag marks" }
+        {
+          "id": "readme-tag",
+          "file": "README.md",
+          "kind": "regex",
+          "pattern": "The `v([0-9]+\\.[0-9]+\\.[0-9]+)` tag marks"
+        }
       ],
-      "changelog": { "file": "CHANGELOG.md", "format": "bracket-dash" },
+      "changelog": {
+        "file": "CHANGELOG.md",
+        "format": "bracket-dash"
+      },
       "manifests": [
-        { "kind": "package-name", "file": "package.json", "expected": "@dirgha/abundance" }
+        {
+          "kind": "package-name",
+          "file": "package.json",
+          "expected": "@dirgha/abundance"
+        }
       ],
       "naming": [
-        { "kind": "package-name", "file": "package.json", "expected": "@dirgha/abundance" },
+        {
+          "kind": "package-name",
+          "file": "package.json",
+          "expected": "@dirgha/abundance"
+        },
         {
           "kind": "forbidden",
           "id": "pypi-collision-install-hint",
           "message": "PyPI name abundance is unrelated; use the scoped npm name @dirgha/abundance or source install",
-          "files": ["README.md", "docs/*.md"],
-          "pattern": "pip install (hetu|abundance|savvy)\\b"
+          "files": [
+            "README.md",
+            "docs/*.md"
+          ],
+          "pattern": "(?:pip3?|uv pip)\\s+install\\s+(?:-[A-Za-z]+(?:\\s+\\S+)?\\s+)*[\"']?(hetu|abundance|savvy)(?![\\w-])"
         }
       ],
       "docs": [
-        { "kind": "exists", "files": ["README.md", "CHANGELOG.md", "LICENSE", "docs/CI.md", "SECURITY.md"] }
-      ],
-      "evidence": ["docs/CI.md", "SECURITY.md", "CHANGELOG.md"]
-    },
-    "oversight-bench": {
-      "repo": "Dirgha-AI/oversight-bench",
-      "product": "OversightBench",
-      "package": "oversightbench",
-      "visibility": "private",
-      "manifestFile": "manifest.yaml",
-      "canonical": { "file": "manifest.yaml", "kind": "regex", "pattern": "^bench_version:\\s*([0-9]+\\.[0-9]+\\.[0-9]+)", "flags": "m" },
-      "versionSources": [],
-      "manifests": [
         {
-          "kind": "yaml-keys",
-          "file": "manifest.yaml",
-          "required": ["schema", "bench_version", "dataset_version", "task_count", "target_task_count", "tracks", "products", "scoring", "arms"],
-          "expect": { "schema": "oversightbench.manifest/v1" }
-        },
-        {
-          "kind": "yaml-counts",
-          "file": "manifest.yaml",
-          "checks": [
-            { "key": "task_count", "glob": "tasks/**/*.json" },
-            { "key": "target_task_count", "file": "catalogue/id_map.json", "pointer": "/counts/total" }
+          "kind": "exists",
+          "files": [
+            "README.md",
+            "CHANGELOG.md",
+            "LICENSE",
+            "docs/CI.md",
+            "SECURITY.md"
           ]
         }
       ],
-      "naming": [],
-      "docs": [
-        { "kind": "exists", "files": ["README.md", "CHANGELOG.md", "manifest.yaml", "catalogue/id_map.json", "catalogue/families.json", "catalogue/splits.json"] }
-      ],
-      "evidence": ["manifest.yaml", "catalogue/id_map.json", "catalogue/splits.json"]
+      "evidence": [
+        "docs/CI.md",
+        "SECURITY.md",
+        "CHANGELOG.md"
+      ]
     },
     "sancho": {
       "repo": "Dirgha-AI/sancho",
       "product": "Sancho",
       "package": "sancho",
       "visibility": "public",
-      "canonical": { "file": "package.json", "kind": "json", "pointer": "/version" },
+      "canonical": {
+        "file": "package.json",
+        "kind": "json",
+        "pointer": "/version"
+      },
       "versionSources": [
-        { "id": "freeze-doc", "file": "docs/FREEZE.md", "kind": "regex", "pattern": "\\|\\s*Version\\s*\\|\\s*([0-9]+\\.[0-9]+\\.[0-9]+)" },
-        { "id": "workspace-apps", "file": "apps/*/package.json", "kind": "glob-json", "pointer": "/version", "independent": true, "label": "workspace apps", "note": "private workspace packages at 0.0.0" },
-        { "id": "workspace-packages", "file": "packages/*/package.json", "kind": "glob-json", "pointer": "/version", "independent": true, "label": "workspace packages", "note": "private workspace packages at 0.0.0" },
-        { "id": "lokahi-wasm-crate", "file": "crates/lokahi-wasm/Cargo.toml", "kind": "regex", "pattern": "^version = \"([^\"]+)\"", "flags": "m", "independent": true, "label": "lokahi-wasm crate" }
+        {
+          "id": "freeze-doc",
+          "file": "docs/FREEZE.md",
+          "kind": "regex",
+          "pattern": "\\|\\s*Version\\s*\\|\\s*([0-9]+\\.[0-9]+\\.[0-9]+)"
+        },
+        {
+          "id": "workspace-apps",
+          "file": "apps/*/package.json",
+          "kind": "glob-json",
+          "pointer": "/version",
+          "independent": true,
+          "label": "workspace apps",
+          "note": "private workspace packages at 0.0.0"
+        },
+        {
+          "id": "workspace-packages",
+          "file": "packages/*/package.json",
+          "kind": "glob-json",
+          "pointer": "/version",
+          "independent": true,
+          "label": "workspace packages",
+          "note": "private workspace packages at 0.0.0"
+        },
+        {
+          "id": "lokahi-wasm-crate",
+          "file": "crates/lokahi-wasm/Cargo.toml",
+          "kind": "regex",
+          "pattern": "^version = \"([^\"]+)\"",
+          "flags": "m",
+          "independent": true,
+          "label": "lokahi-wasm crate"
+        },
+        {
+          "id": "android-version-name",
+          "file": "apps/web/android/app/build.gradle",
+          "kind": "regex",
+          "pattern": "versionName\\s+\"([^\"]+)\""
+        },
+        {
+          "id": "systemd-unit",
+          "file": "deploy/systemd/sancho.service",
+          "kind": "regex",
+          "pattern": "Dirgha-AI/sancho v([0-9]+\\.[0-9]+\\.[0-9]+)"
+        }
       ],
-      "changelog": { "file": "CHANGELOG.md", "format": "bracket-dash" },
+      "changelog": {
+        "file": "CHANGELOG.md",
+        "format": "bracket-dash"
+      },
       "manifests": [
-        { "kind": "package-name", "file": "package.json", "expected": "sancho" }
+        {
+          "kind": "package-name",
+          "file": "package.json",
+          "expected": "sancho"
+        }
       ],
       "naming": [
-        { "kind": "package-name", "file": "package.json", "expected": "sancho" }
+        {
+          "kind": "package-name",
+          "file": "package.json",
+          "expected": "sancho"
+        }
       ],
       "docs": [
-        { "kind": "exists", "files": ["README.md", "CHANGELOG.md", "LICENSE", "docs/FREEZE.md", "docs/ARCHITECTURE.md", "evidence/manifest.json"] }
+        {
+          "kind": "exists",
+          "files": [
+            "README.md",
+            "CHANGELOG.md",
+            "LICENSE",
+            "docs/FREEZE.md",
+            "docs/ARCHITECTURE.md",
+            "evidence/manifest.json"
+          ]
+        }
       ],
-      "evidence": ["evidence/manifest.json", "docs/FREEZE.md", "docs/ARCHITECTURE.md"]
+      "evidence": [
+        "evidence/manifest.json",
+        "docs/FREEZE.md",
+        "docs/ARCHITECTURE.md"
+      ]
     }
   }
 }
