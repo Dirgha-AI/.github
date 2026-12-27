@@ -47,10 +47,12 @@ jobs:
           node-version: 22
 
       - name: Generate the Truth Sheet
+        env:
+          FAIL_ON_DRIFT: ${{ inputs.fail-on-drift }}
         run: |
           set -euo pipefail
           args=(--workspace workspace --config gate/config/repos.json --out TRUTH-SHEET.md --summary)
-          if [ "${{ inputs.fail-on-drift }}" = "true" ]; then
+          if [ "$FAIL_ON_DRIFT" = "true" ]; then
             args+=(--fail-on-drift)
           fi
           node gate/scripts/truth-sheet.mjs "${args[@]}" >> "$GITHUB_STEP_SUMMARY"

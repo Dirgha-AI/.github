@@ -56,4 +56,6 @@ jobs:
           node-version: 22
 
       - name: Run the drift gate
-        run: node gate/scripts/drift-gate.mjs --repo target --name "${{ inputs.repo-name }}" --config gate/config/repos.json --summary >> "$GITHUB_STEP_SUMMARY"
+        env:
+          REPO_NAME: ${{ inputs.repo-name }}
+        run: node gate/scripts/drift-gate.mjs --repo target --name "$REPO_NAME" --config gate/config/repos.json --summary >> "$GITHUB_STEP_SUMMARY"

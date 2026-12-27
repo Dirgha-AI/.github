@@ -634,6 +634,7 @@ function checkForbidden(root, repo, rule, category, errors, warnings, today) {
     if (text === null) continue;
     const lines = text.split("\n");
     lines.forEach((line, index) => {
+      re.lastIndex = 0;
       if (!re.test(line)) return;
       re.lastIndex = 0;
       const allowIndex = allow.findIndex((entry) => {
@@ -705,6 +706,12 @@ function checkDocRule(root, repo, rule, ctx, errors, warnings, facts) {
         return;
       }
     } else expected = rule.expected;
+    if (actual === expected) {
+      for (const entry of rule.allow ?? []) {
+        warnings.push(finding(repo, "doc/allowlist-stale", "warning", rule.file, `allowlist entry no longer needed: ${entry.contains ?? entry.reason ?? "baselined claim"} — remove it`));
+      }
+      return;
+    }
     if (actual !== expected) {
       const line = firstMatchLine(text, rule.pattern, rule.flags) ?? "";
       const allow = (rule.allow ?? []).find((entry) => !entry.contains || line.includes(entry.contains));
