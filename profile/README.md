@@ -11,7 +11,7 @@
     <a href="https://dirgha.ai"><img src="https://img.shields.io/badge/Website-dirgha.ai-1F2937" alt="Dirgha website"></a>
     <a href="https://github.com/Dirgha-AI/dirgha"><img src="https://img.shields.io/badge/Product-Dirgha-1F2937" alt="Dirgha on GitHub"></a>
     <a href="https://dirgha.ai/docs"><img src="https://img.shields.io/badge/Docs-dirgha.ai%2Fdocs-1F2937" alt="Dirgha documentation"></a>
-    <a href="https://github.com/sponsors/Dirgha-AI"><img src="https://img.shields.io/badge/Sponsor-Dirgha-A8734A" alt="Sponsor Dirgha"></a>
+    <a href="https://opencollective.com/dirgha"><img src="https://img.shields.io/badge/Fund-Open_Collective-A8734A" alt="Fund Dirgha on Open Collective"></a>
   </p>
 </div>
 
@@ -115,7 +115,7 @@ Email [hello@dirgha.ai](mailto:hello@dirgha.ai) with `SECURITY` in the subject. 
 
 <div align="center">
 
-[Website](https://dirgha.ai) · [Docs](https://dirgha.ai/docs) · [Product](https://github.com/Dirgha-AI/dirgha) · [Discussions](https://github.com/orgs/Dirgha-AI/discussions) · [Sponsor](https://github.com/sponsors/Dirgha-AI) · [Contact](mailto:hello@dirgha.ai)
+[Website](https://dirgha.ai) · [Docs](https://dirgha.ai/docs) · [Product](https://github.com/Dirgha-AI/dirgha) · [Fund](https://opencollective.com/dirgha) · [Contact](mailto:hello@dirgha.ai)
 
 <sub>Dirgha is a local-first coding agent for the terminal and desktop, built to run on hardware you own.</sub>
 
