@@ -48,15 +48,13 @@ jobs:
           path: target
           fetch-depth: 1
 
-      - name: Check out the gate
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          repository: Dirgha-AI/.github
-          ref: ${{ inputs.config-ref }}
-          path: gate
-          fetch-depth: 1
-          # Public repository: anonymous checkout also works from private callers.
-          token: ''
+      - name: Fetch the gate
+        env:
+          GATE_REF: ${{ inputs.config-ref }}
+        run: |
+          set -euo pipefail
+          mkdir -p gate
+          curl -fsSL "https://codeload.github.com/Dirgha-AI/.github/tar.gz/${GATE_REF}" | tar -xz -C gate --strip-components=1
 
       - name: Set up Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
