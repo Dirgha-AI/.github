@@ -22,8 +22,8 @@
  * Usage:
  *   node scripts/truth-sheet.mjs --workspace <dir> [--config <path>]
  *                                [--out <file>] [--previous <file>]
- *                                [--now <ISO-8601>] [--summary]
- *                                [--fail-on-drift]
+ *                                [--now <ISO-8601>] [--git-info <file>]
+ *                                [--summary] [--fail-on-drift]
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -340,7 +340,7 @@ export function diffSheets(previousText, workspaceResult) {
 }
 
 function parseArgs(argv) {
-  const opts = { workspace: null, config: DEFAULT_CONFIG, out: null, previous: null, now: null, summary: false, failOnDrift: false, help: false };
+  const opts = { workspace: null, config: DEFAULT_CONFIG, out: null, previous: null, now: null, gitInfo: null, summary: false, failOnDrift: false, help: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--workspace") opts.workspace = path.resolve(argv[++i] ?? "");
@@ -348,6 +348,7 @@ function parseArgs(argv) {
     else if (arg === "--out") opts.out = path.resolve(argv[++i] ?? "");
     else if (arg === "--previous") opts.previous = path.resolve(argv[++i] ?? "");
     else if (arg === "--now") opts.now = argv[++i] ?? null;
+    else if (arg === "--git-info") opts.gitInfo = path.resolve(argv[++i] ?? "");
     else if (arg === "--summary") opts.summary = true;
     else if (arg === "--fail-on-drift") opts.failOnDrift = true;
     else if (arg === "--help" || arg === "-h") opts.help = true;
@@ -362,7 +363,7 @@ function parseArgs(argv) {
 function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help || !opts.workspace) {
-    console.log("usage: node scripts/truth-sheet.mjs --workspace <dir> [--config <path>] [--out <file>] [--previous <file>] [--now <ISO-8601>] [--summary] [--fail-on-drift]");
+    console.log("usage: node scripts/truth-sheet.mjs --workspace <dir> [--config <path>] [--out <file>] [--previous <file>] [--now <ISO-8601>] [--git-info <file>] [--summary] [--fail-on-drift]");
     process.exit(opts.help ? 0 : 2);
   }
   let config;
@@ -376,9 +377,10 @@ function main() {
   const today = generatedAt.slice(0, 10);
   const workspaceResult = checkWorkspace({ workspace: opts.workspace, config, today });
   workspaceResult.workspace = opts.workspace;
+  const suppliedGitInfo = opts.gitInfo && fs.existsSync(opts.gitInfo) ? JSON.parse(fs.readFileSync(opts.gitInfo, "utf8")) : {};
   const gitInfoByRepo = {};
   for (const r of workspaceResult.repos) {
-    gitInfoByRepo[r.repo] = gitInfo(path.join(opts.workspace, r.repo));
+    gitInfoByRepo[r.repo] = suppliedGitInfo[r.repo] ?? gitInfo(path.join(opts.workspace, r.repo));
   }
   const previous = opts.previous && fs.existsSync(opts.previous) ? fs.readFileSync(opts.previous, "utf8") : null;
   const sheet = renderTruthSheet({ workspaceResult, config, generatedAt, previous, gitInfoByRepo });

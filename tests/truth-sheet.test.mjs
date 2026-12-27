@@ -143,3 +143,16 @@ test("CLI writes --out, prints --summary and honours --fail-on-drift", (t) => {
   const usage = spawnSync(process.execPath, [SCRIPT], { encoding: "utf8" });
   assert.equal(usage.status, 2);
 });
+
+test("--git-info supplies head and tag data when the workspace has no git metadata", (t) => {
+  const workspace = makeWorkspace(t, cleanRepos());
+  const configPath = path.join(workspace, "config.json");
+  fs.writeFileSync(configPath, JSON.stringify(testConfig(), null, 2));
+  const gitInfoPath = path.join(workspace, "git-info.json");
+  fs.writeFileSync(gitInfoPath, JSON.stringify({ arniko: { head: "abc1234", headDate: null, latestTag: "v0.2.3" } }));
+  const out = path.join(workspace, "sheet.md");
+  const run = spawnSync(process.execPath, [SCRIPT, "--workspace", workspace, "--config", configPath, "--out", out, "--git-info", gitInfoPath, "--now", "2026-12-27T06:00:00Z"], { encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr);
+  const sheet = fs.readFileSync(out, "utf8");
+  assert.match(sheet, /\| arniko \| Arniko \(`@dirgha\/arniko`\) \| 0\.3\.0 \| `package\.json` \| v0\.2\.3 \|/);
+});
