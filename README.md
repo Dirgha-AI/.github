@@ -54,6 +54,63 @@ When something in here changes (e.g., security contact moves, CoC revised), it p
 
 Questions, or a change to the org-wide contact, go to `hello@dirgha.ai`.
 
+## Drift gate and daily Truth Sheet
+
+This repository also holds the org-wide drift gate: one zero-dependency Node checker (`scripts/drift-gate.mjs`), one rule file (`config/repos.json`), the Truth Sheet generator (`scripts/truth-sheet.mjs`), and their tests (`tests/`). It is CI infrastructure, not product code.
+
+### What the gate blocks
+
+Each flagship repository calls the reusable workflow `.github/workflows/drift-gate.yml` on every pull request and push to `main`:
+
+```yaml
+name: Drift gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drift-gate:
+    uses: Dirgha-AI/.github/.github/workflows/drift-gate.yml@<40-hex-commit-sha>
+    with:
+      repo-name: arniko
+```
+
+Pin the reusable workflow to a full commit SHA of this repository (the merge commit of the gate change) and bump the pin in the callers when the gate changes. A private repository passes its own rule file with `config-path` (relative to its checkout) instead of `config/repos.json`.
+
+The gate fails the check on four drift classes, driven by `config/repos.json` (the seven public flagship repositories: dirgha, arniko, lokahi, savvy, Hetu, abundance, sancho):
+
+| Class | What it checks |
+|---|---|
+| **version** | Every configured version source equals the repository's canonical manifest (`package.json`, `pyproject.toml`, `manifest.yaml`), and the newest dated `CHANGELOG.md` heading names that version. Independent versions (the Rust kernel, a paper citation, private workspace packages) are recorded as facts, not errors. |
+| **manifest** | Manifests hold their contract: `modules.manifest.json` schema, unique ids, version/source honesty, licence tokens; the latest `docs/compatibility/manifest-*.json` agrees with `package.json` and the module manifest; package names match the naming map; a benchmark manifest's required keys and task counts match its task files and catalogue. |
+| **naming** | `Dirgha` is the single product name: module display names start with `Dirgha`, repo aliases stay in the naming map, package names match (`@dirgha/code`, `@dirgha/arniko`, `@dirgha/abundance`, `dirgha-savvy`, `dirgha-witness`, `lokahi`, `sancho`), legacy Hetu CLI/image/workflow names are refused (wire-format `hetu-*` schema ids stay), and docs never suggest the unrelated PyPI names. |
+| **doc** | Required doc pointers exist, version claims in docs equal the canonical version or the module version they describe (`docs/compatibility/README.md` matrix, `docs/MODULES.md` table, security-pack release pointers, `docs/FREEZE.md`, release notes for the current version), and versioned files exist. |
+
+Known drift can be baselined with an allowlist entry that carries a `reason` and an `expires` date. An expired entry fails the gate; an entry that no longer matches anything warns so it gets removed.
+
+Run it locally against a checkout:
+
+```bash
+node scripts/drift-gate.mjs --repo ../arniko --name arniko
+node scripts/drift-gate.mjs --workspace ..            # all repositories side by side
+node --test tests/*.test.mjs
+```
+
+### The daily Truth Sheet
+
+`scripts/truth-sheet.mjs` reconciles the repositories side by side and writes one Markdown sheet: the version table (canonical version, source of truth, latest tag, independent versions, gate status), the `dirgha` module map against each sibling repository, drift findings (cross-repo, per-repo, baselined), evidence pointers with the numbers that can be read mechanically, and the changes since the previous sheet.
+
+- `.github/workflows/truth-sheet.yml` runs daily at 06:00 UTC (and on `workflow_dispatch`) over the public flagship repositories, writes the sheet to the run summary, and uploads it as the `truth-sheet` artifact.
+- The internal copy adds the private repository and is published to the internal dashboard.
+
+Cross-repo drift (a module version in `dirgha/modules.manifest.json`, the compatibility manifest, or a benchmark manifest's product versions disagreeing with the sibling repository) is reported in the Truth Sheet and fails the workspace run; per-repo drift fails the pull request check in the repository that owns it.
+
 ## Not included
 
-This repo **does not** contain source code. Org-level repos should stay small, stable, and obvious. For actual product code, use the product repos.
+This repo **does not** contain product source code. Org-level repos should stay small, stable, and obvious. The drift gate scripts and config are the one exception: CI infrastructure with no dependencies. For actual product code, use the product repos.
