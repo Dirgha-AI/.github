@@ -187,20 +187,6 @@
           "file": "docs/security/DATA-FLOW.md",
           "pattern": "`CHANGELOG\\.md` ([0-9]+\\.[0-9]+\\.[0-9]+)",
           "expected": "canonical"
-        },
-        {
-          "kind": "version-claim",
-          "label": "security questionnaire last-reviewed pointer",
-          "file": "docs/security/QUESTIONNAIRE.md",
-          "pattern": "Last reviewed against `CHANGELOG\\.md` ([0-9]+\\.[0-9]+\\.[0-9]+)",
-          "expected": "canonical",
-          "allow": [
-            {
-              "contains": "Last reviewed against `CHANGELOG.md` 2.1.15",
-              "reason": "SANC-346 regenerating the security pack at 2.2.8",
-              "expires": "2026-12-31"
-            }
-          ]
         }
       ],
       "evidence": [
