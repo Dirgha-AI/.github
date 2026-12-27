@@ -1,0 +1,59 @@
+name: Drift gate
+
+# Reusable drift gate for the Dirgha-AI flagship repositories.
+# Called from each repository's .github/workflows/drift-gate.yml:
+#
+#   jobs:
+#     drift-gate:
+#       uses: Dirgha-AI/.github/.github/workflows/drift-gate.yml@main
+#       with:
+#         repo-name: arniko
+#
+# The checker, the rules (config/repos.json) and the tests live in this
+# repository; the calling repository is checked out as the target.
+
+on:
+  workflow_call:
+    inputs:
+      repo-name:
+        description: Repository key in config/repos.json
+        required: true
+        type: string
+      config-ref:
+        description: Ref of Dirgha-AI/.github that holds the gate script and config
+        required: false
+        type: string
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  drift-gate:
+    name: Drift gate (${{ inputs.repo-name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository under test
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: target
+          fetch-depth: 1
+
+      - name: Check out the gate
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: Dirgha-AI/.github
+          ref: ${{ inputs.config-ref }}
+          path: gate
+          fetch-depth: 1
+          # Public repository: anonymous checkout also works from private callers.
+          token: ''
+
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Run the drift gate
+        run: node gate/scripts/drift-gate.mjs --repo target --name "${{ inputs.repo-name }}" --config gate/config/repos.json --summary >> "$GITHUB_STEP_SUMMARY"

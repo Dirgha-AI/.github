@@ -1,0 +1,64 @@
+name: Truth Sheet
+
+# Daily Truth Sheet from the public flagship repositories: versions, module
+# map, drift findings and evidence pointers in one Markdown file, uploaded as
+# the `truth-sheet` artifact and written to the run summary.
+#
+# The internal copy (all eight repositories, including the private
+# oversight-bench) is generated on the always-on dock and written to the
+# captain drive at dashboards/truth-sheet.md.
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      fail-on-drift:
+        description: Fail the run when the workspace has drift findings
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  truth-sheet:
+    name: Daily Truth Sheet
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the gate
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: gate
+
+      - name: Check out the public flagship repositories
+        run: |
+          set -euo pipefail
+          mkdir -p workspace
+          for repo in dirgha arniko lokahi savvy Hetu abundance sancho; do
+            git clone --depth 1 --quiet "https://github.com/Dirgha-AI/${repo}.git" "workspace/${repo}"
+          done
+
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Generate the Truth Sheet
+        run: |
+          set -euo pipefail
+          args=(--workspace workspace --config gate/config/repos.json --out TRUTH-SHEET.md --summary)
+          if [ "${{ inputs.fail-on-drift }}" = "true" ]; then
+            args+=(--fail-on-drift)
+          fi
+          node gate/scripts/truth-sheet.mjs "${args[@]}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the Truth Sheet
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: truth-sheet
+          path: TRUTH-SHEET.md
+          if-no-files-found: error
