@@ -8,7 +8,7 @@ repository; each product repository carries a copy of the docs gate and its own
 ## Branches
 
 - `main` is protected: PR required (0 approvals; independent review is enforced
-  by the required `review-guard` and `river-review` checks), `enforce_admins`
+  by the required `review-guard` check; add `river-review` once a workflow emits it), `enforce_admins`
   on, linear history, no force pushes, no deletions, conversation resolution,
   required status checks per repository. `strict: false`: the auto-merge rail
   updates a behind branch and re-runs checks; a solo org accepts that a PR may
