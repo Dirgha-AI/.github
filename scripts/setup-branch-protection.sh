@@ -6,7 +6,7 @@
 #   - merge settings: squash + rebase allowed, merge commits off, delete branch
 #     on merge, auto-merge on, update branch on;
 #   - main protection: PR required (0 approvals; independent review is enforced
-#     by the required review-guard check), enforce_admins on,
+#     by the required review-guard check), enforce_admins off (admin merge stays open for the founder-gate override path),
 #     linear history, no force pushes, no deletions, conversation resolution,
 #     required status checks per repository (strict: false);
 #   - tag ruleset `immutable-release-tags` on refs/tags/v*: deletion,
@@ -57,7 +57,7 @@ protection_payload() {
   cat <<EOF
 {
   "required_status_checks": { "strict": false, "contexts": $checks },
-  "enforce_admins": true,
+  "enforce_admins": false,
   "required_pull_request_reviews": {
     "required_approving_review_count": 0,
     "dismiss_stale_reviews": false,
@@ -137,7 +137,7 @@ if "message" in d and "required_status_checks" not in d:
     print("1"); sys.exit(0)
 checks=json.loads(sys.argv[1])
 ok = (
-    d.get("enforce_admins",{}).get("enabled") is True
+    d.get("enforce_admins",{}).get("enabled") is False
     and d.get("required_linear_history",{}).get("enabled") is True
     and d.get("allow_force_pushes",{}).get("enabled") is False
     and d.get("allow_deletions",{}).get("enabled") is False
