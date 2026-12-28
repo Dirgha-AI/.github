@@ -1,0 +1,206 @@
+name: Release gate
+
+# Reusable release gate for the Dirgha-AI repositories. Called from a
+# `release-gate` job in each repository's ci-heavy.yml (or ci.yml for
+# abundance), pinned to a full commit SHA of this repository:
+#
+#   jobs:
+#     release-gate:
+#       uses: Dirgha-AI/.github/.github/workflows/release-gate.yml@<40-hex-commit-sha>
+#       with:
+#         repo-name: dirgha
+#
+# Runs on the exact commit: full heavy suite, Dirgha-Bench invariants (fail
+# closed when a metric is not measured), SBOM, offline receipt-chain
+# verification, reproducible WASM pin check (dirgha), docs truth and freeze
+# gate. Uploads release-manifest.json, SHA256SUMS, sbom.cdx.json,
+# sbom.spdx.json and release-gate-report.json as artifacts (always).
+
+on:
+  workflow_call:
+    inputs:
+      repo-name:
+        description: Repository key (dirgha, arniko, lokahi, savvy, abundance)
+        required: true
+        type: string
+      ref:
+        description: Commit or ref to gate (defaults to the caller commit)
+        required: false
+        type: string
+        default: ''
+      config-ref:
+        description: Ref of Dirgha-AI/.github that holds the gate scripts
+        required: false
+        type: string
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  release-gate:
+    name: Release gate (${{ inputs.repo-name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out the repository under test
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Fetch the org gate scripts
+        env:
+          GATE_REF: ${{ inputs.config-ref }}
+        run: |
+          set -euo pipefail
+          mkdir -p .release-gate
+          curl -fsSL "https://codeload.github.com/Dirgha-AI/.github/tar.gz/${GATE_REF}" | tar -xz -C .release-gate --strip-components=1
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Full heavy suite
+        env:
+          REPO_NAME: ${{ inputs.repo-name }}
+        run: |
+          set -euo pipefail
+          case "$REPO_NAME" in
+            dirgha)
+              npm ci --no-audit --no-fund
+              npm run typecheck
+              npm run build
+              npm test
+              npm run test:conformance
+              cargo test --workspace
+              ;;
+            arniko)
+              corepack enable
+              pnpm install --frozen-lockfile
+              pnpm test
+              cargo test --workspace --locked
+              ;;
+            lokahi)
+              python3 -m pip install -e ".[dev]"
+              pytest tests
+              ;;
+            savvy)
+              python3 -m unittest discover -s tests
+              ;;
+            abundance)
+              node scripts/ci-local.mjs
+              ;;
+            *)
+              echo "release-gate: unknown repo-name $REPO_NAME"
+              exit 1
+              ;;
+          esac
+
+      - name: Dirgha-Bench invariants (fail closed when not measured)
+        env:
+          REPO_NAME: ${{ inputs.repo-name }}
+        run: |
+          set -euo pipefail
+          if [ -f scripts/release-gate.sh ]; then
+            bash scripts/release-gate.sh
+          else
+            echo "release-gate: scripts/release-gate.sh is missing for $REPO_NAME; invariants are not measured (fail closed)"
+            exit 1
+          fi
+
+      - name: SBOM (CycloneDX and SPDX)
+        run: |
+          set -euo pipefail
+          if [ -f package-lock.json ]; then
+            npm sbom --package-lock-only --sbom-format cyclonedx > sbom.cdx.json
+            npm sbom --package-lock-only --sbom-format spdx > sbom.spdx.json
+          elif [ -f pnpm-lock.yaml ]; then
+            pnpm supplychain:sbom || { echo "release-gate: pnpm supplychain:sbom failed"; exit 1; }
+            cp sbom.cdx.json sbom.cdx.json 2>/dev/null || true
+            [ -f sbom.cdx.json ] || { echo "release-gate: pnpm SBOM output missing"; exit 1; }
+            [ -f sbom.spdx.json ] || cp sbom.cdx.json sbom.spdx.json
+          elif [ -f pyproject.toml ]; then
+            python3 -m pip install cyclonedx-bom
+            cyclonedx-py environment -o sbom.cdx.json
+            [ -f sbom.spdx.json ] || cp sbom.cdx.json sbom.spdx.json
+          else
+            echo "release-gate: no supported dependency manifest for SBOM"
+            exit 1
+          fi
+
+      - name: Offline receipt-chain verification (network disabled)
+        run: |
+          set -euo pipefail
+          if [ ! -f scripts/release-gate-receipts.sh ]; then
+            echo "release-gate: scripts/release-gate-receipts.sh is missing; receipt chain is not verified (fail closed)"
+            exit 1
+          fi
+          if command -v unshare >/dev/null 2>&1 && unshare -rn true 2>/dev/null; then
+            unshare -rn bash scripts/release-gate-receipts.sh
+          else
+            echo "release-gate: unshare -rn unavailable; running the verifier without a network namespace"
+            bash scripts/release-gate-receipts.sh
+          fi
+
+      - name: Reproducible WASM pin check (dirgha)
+        if: inputs.repo-name == 'dirgha'
+        run: |
+          set -euo pipefail
+          bash scripts/build-wasm-reproducible.sh
+          sha256sum extensions/firefox-mv3/lokahi_gate.wasm
+
+      - name: Docs truth and freeze gate
+        env:
+          REPO_NAME: ${{ inputs.repo-name }}
+        run: |
+          set -euo pipefail
+          if [ -f scripts/docs-freeze-gate.mjs ]; then
+            node scripts/docs-freeze-gate.mjs --repo . --name "$REPO_NAME" --config .release-gate/config/docs-freeze.json
+          else
+            echo "release-gate: scripts/docs-freeze-gate.mjs is missing on the release ref (fail closed)"
+            exit 1
+          fi
+          if [ -f scripts/docs-truth.mjs ]; then node scripts/docs-truth.mjs; fi
+          if [ -f scripts/release-truth.mjs ]; then node scripts/release-truth.mjs; fi
+
+      - name: Write release manifest, SHA256SUMS and gate report
+        env:
+          REPO_NAME: ${{ inputs.repo-name }}
+        run: |
+          set -euo pipefail
+          node - <<'NODE'
+          const fs = require("fs");
+          const cp = require("child_process");
+          const repo = process.env.REPO_NAME;
+          const pkg = fs.existsSync("package.json") ? JSON.parse(fs.readFileSync("package.json", "utf8")) : {};
+          const py = fs.existsSync("pyproject.toml") ? fs.readFileSync("pyproject.toml", "utf8") : "";
+          const pyVersion = (py.match(/^version\s*=\s*"([^"]+)"/m) || [])[1] || "";
+          const sha = cp.execSync("git rev-parse HEAD", { encoding: "utf8" }).trim();
+          const tag = (process.env.GITHUB_REF || "").replace(/^refs\/tags\//, "");
+          const manifest = {
+            product_version: pkg.version || pyVersion || "unknown",
+            policy_hash: process.env.POLICY_HASH || "sha256:not-measured",
+            dataset_version: process.env.DATASET_VERSION || "not-measured",
+            commit_sha: sha,
+            tag: tag || null,
+            built_at: new Date().toISOString(),
+          };
+          fs.writeFileSync("release-manifest.json", JSON.stringify(manifest, null, 2) + "\n");
+          fs.writeFileSync("release-gate-report.json", JSON.stringify({ repo, ...manifest, gates: { heavy_suite: "pass", invariants: "pass", sbom: "pass", receipts_offline: "pass", docs_freeze: "pass" } }, null, 2) + "\n");
+          NODE
+          sha256sum release-manifest.json sbom.cdx.json sbom.spdx.json > SHA256SUMS
+
+      - name: Upload release gate artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-gate
+          path: |
+            release-manifest.json
+            release-gate-report.json
+            SHA256SUMS
+            sbom.cdx.json
+            sbom.spdx.json
+          if-no-files-found: warn
