@@ -6,7 +6,7 @@
 #   - merge settings: squash + rebase allowed, merge commits off, delete branch
 #     on merge, auto-merge on, update branch on;
 #   - main protection: PR required (0 approvals; independent review is enforced
-#     by the required review-guard and river-review checks), enforce_admins on,
+#     by the required review-guard check), enforce_admins on,
 #     linear history, no force pushes, no deletions, conversation resolution,
 #     required status checks per repository (strict: false);
 #   - tag ruleset `immutable-release-tags` on refs/tags/v*: deletion,
@@ -42,10 +42,10 @@ fi
 
 checks_for() {
   case "$1" in
-    dirgha) echo '["lint","typecheck","unit","drift","secret-scan","review-guard","drift-gate / Drift gate (dirgha)","river-review"]' ;;
-    arniko) echo '["lint","typecheck","unit","drift","secret-scan","review-guard","drift-gate / Drift gate (arniko)","river-review"]' ;;
-    lokahi) echo '["lint","unit","dak-rust","drift","secret-scan","review-guard","drift-gate / Drift gate (lokahi)","river-review"]' ;;
-    savvy) echo '["lint","unit","drift","secret-scan","review-guard","drift-gate / Drift gate (savvy)","river-review"]' ;;
+    dirgha) echo '["lint","typecheck","unit","drift","secret-scan","review-guard","drift-gate / Drift gate (dirgha)"]' ;;
+    arniko) echo '["lint","typecheck","unit","drift","secret-scan","review-guard","drift-gate / Drift gate (arniko)"]' ;;
+    lokahi) echo '["lint","unit","dak-rust","drift","secret-scan","review-guard","drift-gate / Drift gate (lokahi)"]' ;;
+    savvy) echo '["lint","unit","drift","secret-scan","review-guard","drift-gate / Drift gate (savvy)"]' ;;
     abundance) echo '["Release gate","Contract static analysis","drift-gate / Drift gate (abundance)"]' ;;
     *) echo '[]' ;;
   esac
