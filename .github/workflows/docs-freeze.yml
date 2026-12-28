@@ -1,0 +1,84 @@
+name: Docs truth and freeze gate
+
+# Reusable docs truth and freeze gate for the Dirgha-AI repositories.
+# Called from each repository's CI, pinned to a full commit SHA of this
+# repository:
+#
+#   jobs:
+#     docs-freeze:
+#       uses: Dirgha-AI/.github/.github/workflows/docs-freeze.yml@<40-hex-commit-sha>
+#       with:
+#         repo-name: dirgha
+#
+# The checker and the rules (config/docs-freeze.json) live in this repository;
+# the calling repository is checked out as the target. A private repository
+# passes its own rule file with `config-path` (relative to the caller checkout).
+
+on:
+  workflow_call:
+    inputs:
+      repo-name:
+        description: Repository key in config/docs-freeze.json
+        required: true
+        type: string
+      config-path:
+        description: Rule file in the calling repository (default config/docs-freeze.json in this repository)
+        required: false
+        type: string
+        default: ''
+      config-ref:
+        description: Ref of Dirgha-AI/.github that holds the gate script and config
+        required: false
+        type: string
+        default: main
+      diff-base:
+        description: Optional git ref for the diff-aware PR blocker (added lines only)
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  docs-freeze:
+    name: Docs truth and freeze gate (${{ inputs.repo-name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository under test
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: target
+          fetch-depth: 0
+
+      - name: Fetch the gate
+        env:
+          GATE_REF: ${{ inputs.config-ref }}
+        run: |
+          set -euo pipefail
+          mkdir -p gate
+          curl -fsSL "https://codeload.github.com/Dirgha-AI/.github/tar.gz/${GATE_REF}" | tar -xz -C gate --strip-components=1
+
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Run the docs truth and freeze gate
+        env:
+          REPO_NAME: ${{ inputs.repo-name }}
+          CONFIG_PATH: ${{ inputs.config-path }}
+          DIFF_BASE: ${{ inputs.diff-base }}
+        run: |
+          set -euo pipefail
+          if [ -n "$CONFIG_PATH" ]; then
+            config="target/$CONFIG_PATH"
+          else
+            config="gate/config/docs-freeze.json"
+          fi
+          args=(--repo target --name "$REPO_NAME" --config "$config" --summary)
+          if [ -n "$DIFF_BASE" ]; then
+            args+=(--diff-base "$DIFF_BASE")
+          fi
+          node gate/scripts/docs-freeze-gate.mjs "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
