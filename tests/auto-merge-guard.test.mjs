@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { evaluate, renderMarkdown, reviewCreatorFromStatuses, reviewSignals, reviewVerdictFromBody } from "../scripts/auto-merge-guard.mjs";
+import { REPO_CONFIG, classifyChanges, evaluate, renderMarkdown, reviewCreatorFromStatuses, reviewSignals, reviewVerdictFromBody } from "../scripts/auto-merge-guard.mjs";
 
 const GUARD = join(dirname(fileURLToPath(import.meta.url)), "..", "scripts", "auto-merge-guard.mjs");
 
@@ -613,4 +613,35 @@ test("parses APPROVE and REQUEST_CHANGES verdicts from bold comment-review bodie
   assert.equal(reviewVerdictFromBody("Independent review (second model, PLAN CRITIC thread) — **APPROVE**, head `abc1234`."), "APPROVE");
   assert.equal(reviewVerdictFromBody("APPROVE WITH CHANGES — head `abc1234`."), null);
   assert.equal(reviewVerdictFromBody("LGTM"), null);
+});
+
+test("per-repo configs gate their own founder paths", () => {
+  const files = [{ path: "src/security/x.ts", additions: 1, deletions: 0 }];
+  assert.equal(classifyChanges(files, { config: REPO_CONFIG.arniko }).founderGate, true);
+  assert.equal(classifyChanges(files, { config: REPO_CONFIG.dirgha }).founderGate, true);
+  const spend = [{ path: "src/spend/x.ts", additions: 1, deletions: 0 }];
+  assert.equal(classifyChanges(spend, { config: REPO_CONFIG.arniko }).founderGate, false);
+  const testFile = [{ path: "tests/unit/x.test.ts", additions: 1, deletions: 0 }];
+  assert.equal(classifyChanges(testFile, { config: REPO_CONFIG.lokahi }).founderGate, false);
+});
+
+test("sibling configs flag their version files as founder gate", () => {
+  const lok = classifyChanges([{ path: "pyproject.toml", additions: 1, deletions: 1 }], {
+    diffText: "diff --git a/pyproject.toml b/pyproject.toml\n+version = \"1.3.5\"\n",
+    config: REPO_CONFIG.lokahi,
+  });
+  assert.equal(lok.founderGate, true);
+  const sav = classifyChanges([{ path: "src/savvy/__init__.py", additions: 1, deletions: 1 }], {
+    diffText: "diff --git a/src/savvy/__init__.py b/src/savvy/__init__.py\n+__version__ = \"0.2.3\"\n",
+    config: REPO_CONFIG.savvy,
+  });
+  assert.equal(sav.founderGate, true);
+});
+
+test("unknown repos fail closed with exit 2", () => {
+  const result = spawnSync(process.execPath, [GUARD, "--mode", "review", "--pr", "1", "--repo", "o/unknown"], {
+    encoding: "utf8",
+  });
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /no config for repo/);
 });

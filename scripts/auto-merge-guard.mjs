@@ -87,13 +87,17 @@ const LOGIC_ROOTS = ["src/", "scripts/", "bin/", "crates/", "packages/", "deskto
 const REQUIRED_CHECKS = ["lint", "typecheck", "unit", "sdk", "integrations", "drift", "secret-scan", "review-guard"];
 const REVIEW_CONTEXT = "river-review";
 
-const REPO_CONFIG = {
+export const REPO_CONFIG = {
   dirgha: {
     requiredChecks: REQUIRED_CHECKS,
     founderPatterns: FOUNDER_GATE_PATTERNS,
     generatedPatterns: GENERATED_FIXTURE_PATTERNS,
     testPatterns: TEST_PATTERNS,
     logicPatterns: LOGIC_ROOTS.map((root) => `${root}**`),
+    versionFiles: [
+      { pattern: "**/package.json", regex: "^\\s*\"version\"\\s*:" },
+      { pattern: "**/Cargo.toml", regex: "^\\s*version\\s*=" },
+    ],
   },
   arniko: {
     "requiredChecks": [
@@ -173,7 +177,8 @@ const REPO_CONFIG = {
     "logicPatterns": [
       "src/**",
       "crates/**"
-    ]
+    ],
+    "versionFiles": [{"pattern": "package.json", "regex": "\"version\"\\s*:"}, {"pattern": "Cargo.toml", "regex": "^\\s*version\\s*="}, {"pattern": "crates/*/Cargo.toml", "regex": "^\\s*version\\s*="}]
   },
   lokahi: {
     "requiredChecks": [
@@ -261,7 +266,8 @@ const REPO_CONFIG = {
     "logicPatterns": [
       "tools/**",
       "dak/**"
-    ]
+    ],
+    "versionFiles": [{"pattern": "pyproject.toml", "regex": "^\\s*version\\s*="}, {"pattern": "CITATION.cff", "regex": "^\\s*version\\s*:"}, {"pattern": "deploy/helm/lokahi/Chart.yaml", "regex": "^\\s*appVersion\\s*:"}, {"pattern": "tools/lokahi.py", "regex": "__version__\\s*="}]
   },
   savvy: {
     "requiredChecks": [
@@ -347,12 +353,13 @@ const REPO_CONFIG = {
     "logicPatterns": [
       "src/**",
       "rust/**"
-    ]
+    ],
+    "versionFiles": [{"pattern": "pyproject.toml", "regex": "^\\s*version\\s*="}, {"pattern": "rust/Cargo.toml", "regex": "^\\s*version\\s*="}, {"pattern": "src/savvy/__init__.py", "regex": "__version__\\s*="}, {"pattern": "extension/manifest.json", "regex": "\"version\"\\s*:"}]
   },
 };
 
 
-function configFor(repo) {
+export function configFor(repo) {
   const name = String(repo || "").split("/").pop();
   const config = REPO_CONFIG[name];
   if (!config) {
@@ -429,8 +436,9 @@ export function isLogicPath(p, config = REPO_CONFIG.dirgha) {
   return matchesAnyGlob(value, config.logicPatterns);
 }
 
-export function detectVersionBump(diffText) {
+export function detectVersionBump(diffText, config = REPO_CONFIG.dirgha) {
   if (!diffText) return [];
+  const rules = config.versionFiles ?? [];
   const hits = [];
   let currentFile = "";
   for (const raw of diffText.split(/\r?\n/)) {
@@ -442,10 +450,11 @@ export function detectVersionBump(diffText) {
     if (!raw.startsWith("+") && !raw.startsWith("-")) continue;
     if (raw.startsWith("+++") || raw.startsWith("---")) continue;
     const line = raw.slice(1);
-    if (/(^|\/)package\.json$/.test(currentFile) && /^\s*"version"\s*:/.test(line)) {
-      hits.push(`${currentFile}: ${line.trim().slice(0, 80)}`);
-    } else if (/(^|\/)Cargo\.toml$/.test(currentFile) && /^\s*version\s*=/.test(line)) {
-      hits.push(`${currentFile}: ${line.trim().slice(0, 80)}`);
+    for (const rule of rules) {
+      if (matchesAnyGlob(currentFile, [rule.pattern]) && new RegExp(rule.regex).test(line)) {
+        hits.push(`${currentFile}: ${line.trim().slice(0, 80)}`);
+        break;
+      }
     }
   }
   return hits;
@@ -504,7 +513,7 @@ export function classifyChanges(files, options = {}) {
   for (const p of changedPaths) {
     if (isFounderGatePath(p, config)) founderGateReasons.push(`founder-gate path: ${p}`);
   }
-  for (const hit of detectVersionBump(options.diffText)) founderGateReasons.push(`version bump: ${hit}`);
+  for (const hit of detectVersionBump(options.diffText, config)) founderGateReasons.push(`version bump: ${hit}`);
   let countedFiles = 0;
   let countedLoc = 0;
   for (const file of files) {
