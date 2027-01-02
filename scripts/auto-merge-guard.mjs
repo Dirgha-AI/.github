@@ -22,7 +22,7 @@
  * No dependencies: runs on Node 22+ with `gh` on PATH.
  *
  * Usage:
- *   node scripts/auto-merge-guard.mjs --mode review --pr 123 --repo owner/name
+ *   node scripts/auto-merge-guard.mjs --mode review --pr 123 --repo owner/name --trusted-reviewers seat-a,seat-b
  *   node scripts/auto-merge-guard.mjs --mode merge  --pr 123 --repo owner/name
  *   node scripts/auto-merge-guard.mjs --mode bounce --pr 123 --repo owner/name
  *   node scripts/auto-merge-guard.mjs --mode review --files-json files.json \
@@ -590,22 +590,38 @@ function headMatches(namedHead, head) {
  * counts when its commit_id equals headSha and any head sha named in the body
  * matches headSha; a newer approval on the current head clears an earlier
  * REQUEST_CHANGES from the same reviewer.
+ *
+ * `trustedReviewers` is the reviewer allowlist. When it is an array, a login
+ * that is not the author counts as independent only if it is listed, so a
+ * drive-by account on a public pull request cannot approve it. An empty array
+ * trusts no login of its own. When it is null (the default) the historical
+ * any-non-author rule applies.
  */
-export function reviewSignals({ reviews = [], comments = [], author = null, headSha = null } = {}) {
+export function reviewSignals({ reviews = [], comments = [], author = null, headSha = null, trustedReviewers = null } = {}) {
   const authorLogin = author ? String(author).toLowerCase() : null;
   const reviewerKey = (login) => (login ? String(login).toLowerCase() : "(unknown)");
   const isDistinctLogin = (login) => !authorLogin || !login || String(login).toLowerCase() !== authorLogin;
+  const trusted = Array.isArray(trustedReviewers) ? new Set(trustedReviewers.map(reviewerKey)) : null;
+  const isSameAsAuthor = (login) => Boolean(authorLogin) && Boolean(login) && reviewerKey(login) === authorLogin;
   const head = headSha ? String(headSha).toLowerCase() : null;
+  // A reviewer qualifies on its own: the shared machine account only through a
+  // body that declares an independent verdict, anyone else through the
+  // allowlist when one is set, or any non-author login when it is not.
+  const qualifiesAlone = (login, body) => {
+    if (isSameAsAuthor(login)) return declaresIndependentReview(body);
+    if (trusted) return Boolean(login) && trusted.has(reviewerKey(login));
+    return isDistinctLogin(login) || declaresIndependentReview(body);
+  };
   const independentReviewers = new Set();
   for (const review of reviews ?? []) {
     if (!review || typeof review !== "object") continue;
     const login = review.user?.login ?? review.author?.login ?? null;
-    if (isDistinctLogin(login) || declaresIndependentReview(review.body)) {
+    if (qualifiesAlone(login, review.body)) {
       independentReviewers.add(reviewerKey(login));
     }
   }
   const isIndependentReviewer = (login, body) =>
-    isDistinctLogin(login) || declaresIndependentReview(body) || independentReviewers.has(reviewerKey(login));
+    qualifiesAlone(login, body) || (isSameAsAuthor(login) && independentReviewers.has(reviewerKey(login)));
   const entries = [];
   for (const review of reviews ?? []) {
     if (!review || typeof review !== "object") continue;
@@ -676,10 +692,10 @@ export function reviewSignals({ reviews = [], comments = [], author = null, head
   };
 }
 
-export function evaluate({ files, diffText, body, labels, reviews, comments, author, headSha, reviewSignalError, maxFiles, maxLoc, config = REPO_CONFIG.dirgha }) {
+export function evaluate({ files, diffText, body, labels, reviews, comments, author, headSha, reviewSignalError, maxFiles, maxLoc, trustedReviewers = null, config = REPO_CONFIG.dirgha }) {
   const normalizedLabels = (labels ?? []).map((label) => label.toLowerCase());
   const classification = classifyChanges(files, { diffText, maxFiles, maxLoc, config });
-  const signals = reviewSignals({ reviews, comments, author, headSha });
+  const signals = reviewSignals({ reviews, comments, author, headSha, trustedReviewers });
   const declared = [...new Set([...parseScopeFromText(body), ...scopeFromLabels(normalizedLabels)])];
   const scopeDeclared = declared.length > 0;
   const outOfScope = scopeDeclared
@@ -821,6 +837,20 @@ function ghTry(args) {
   }
 }
 
+/**
+ * Reviewer allowlist from --trusted-reviewers. A comma-separated login list
+ * trusts exactly those accounts; `none` trusts no reviewer that has a login of
+ * its own (the shared machine account still counts through a review body that
+ * declares an independent verdict); an empty or missing value leaves the
+ * allowlist unset, which keeps the historical any-non-author rule.
+ */
+function parseTrustedReviewers(value) {
+  const raw = String(value ?? "").trim();
+  if (!raw) return null;
+  if (raw.toLowerCase() === "none") return [];
+  return raw.split(",").map((s) => s.trim()).filter(Boolean);
+}
+
 function parseArgs(argv) {
   const out = { mode: "review", labels: [] };
   for (let i = 0; i < argv.length; i++) {
@@ -832,6 +862,7 @@ function parseArgs(argv) {
     else if (arg === "--diff-file") out.diffFile = argv[++i];
     else if (arg === "--body-file") out.bodyFile = argv[++i];
     else if (arg === "--labels") out.labels = String(argv[++i] ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+    else if (arg === "--trusted-reviewers") out.trustedReviewers = parseTrustedReviewers(argv[++i]);
     else if (arg === "--json") out.json = true;
     else if (arg === "--help" || arg === "-h") out.help = true;
   }
@@ -966,7 +997,7 @@ function loadInputs(args) {
 function runReview(args) {
   const config = args.repo ? configFor(args.repo) : REPO_CONFIG.dirgha;
   const input = loadInputs(args);
-  const verdict = evaluate({ ...input, config });
+  const verdict = evaluate({ ...input, config, trustedReviewers: args.trustedReviewers ?? null });
   const markdown = renderMarkdown(verdict, { pr: input.pr, headSha: input.headSha });
   writeSummary(markdown);
   if (args.json) {
@@ -985,7 +1016,7 @@ function runReview(args) {
 function runMerge(args) {
   const config = configFor(args.repo);
   const input = loadInputs(args);
-  const verdict = evaluate({ ...input, config });
+  const verdict = evaluate({ ...input, config, trustedReviewers: args.trustedReviewers ?? null });
   const labels = input.labels.map((label) => label.toLowerCase());
   const view = input.view;
   const result = {
@@ -1129,7 +1160,7 @@ function runBounce(args) {
 function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) {
-    process.stdout.write("usage: auto-merge-guard.mjs --mode review|merge|bounce --pr <n> --repo <owner/name>\n");
+    process.stdout.write("usage: auto-merge-guard.mjs --mode review|merge|bounce --pr <n> --repo <owner/name> [--trusted-reviewers <logins|none>]\n");
     return;
   }
   if (args.mode === "review") runReview(args);

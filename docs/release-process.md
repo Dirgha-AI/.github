@@ -102,3 +102,14 @@ bash scripts/setup-branch-protection.sh --check
 ```
 
 `--check` exits 1 on drift. A token without admin exits 2 with a clear message.
+
+## Reviewer trust
+
+`review-guard` counts a review as independent when its login is not the pull
+request author. On a public repository that also admits a drive-by account, so
+`auto-merge-guard.mjs` takes an allowlist: `--trusted-reviewers seat-a,seat-b`
+trusts exactly those logins, `--trusted-reviewers none` trusts no login of its
+own (the shared machine account still counts through a review body that
+declares an independent verdict), and omitting the flag keeps the historical
+any-non-author rule. Pass the flag from every `review-guard.yml` caller once
+the seat logins are settled.
