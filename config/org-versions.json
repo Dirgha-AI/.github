@@ -1,0 +1,50 @@
+{
+  "schema": "dirgha.org-versions.v1",
+  "repos": {
+    "Hetu": {
+      "repo": "Dirgha-AI/Hetu",
+      "ref": "main",
+      "version": "0.1.0"
+    },
+    "abundance": {
+      "repo": "Dirgha-AI/abundance",
+      "ref": "main",
+      "version": "0.1.1"
+    },
+    "arniko": {
+      "repo": "Dirgha-AI/arniko",
+      "ref": "main",
+      "version": "0.4.1"
+    },
+    "dirgha": {
+      "repo": "Dirgha-AI/dirgha",
+      "ref": "main",
+      "version": "2.2.10"
+    },
+    "lokahi": {
+      "repo": "Dirgha-AI/lokahi",
+      "ref": "main",
+      "version": "1.3.4"
+    },
+    "machine-mail": {
+      "repo": "Dirgha-AI/machine-mail",
+      "ref": "main",
+      "version": "0.1.1"
+    },
+    "oversight-bench": {
+      "repo": "Dirgha-AI/oversight-bench",
+      "ref": "main",
+      "version": "1.0.0"
+    },
+    "sancho": {
+      "repo": "Dirgha-AI/sancho",
+      "ref": "main",
+      "version": "0.2.2"
+    },
+    "savvy": {
+      "repo": "Dirgha-AI/savvy",
+      "ref": "main",
+      "version": "0.2.1"
+    }
+  }
+}

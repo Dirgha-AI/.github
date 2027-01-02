@@ -1,0 +1,37 @@
+name: Org versions
+
+# One generated snapshot of the released version of every Dirgha-AI product
+# (config/org-versions.json). The check fails when a repository's canonical
+# version file has moved ahead of the snapshot, or when the hand-maintained
+# consumer manifests (dirgha modules.manifest.json, oversight-bench
+# manifest.yaml products) disagree with it.
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "scripts/org-versions.mjs"
+      - "tests/org-versions.test.mjs"
+      - "config/org-versions.json"
+      - "config/repos.json"
+      - ".github/workflows/org-versions.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: org versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Unit tests
+        run: node --test tests/org-versions.test.mjs
+      - name: Snapshot and consumer manifests match the repositories
+        run: node scripts/org-versions.mjs --check --consumers
