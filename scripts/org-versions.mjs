@@ -9,9 +9,10 @@
  * (machine-mail, oversight-bench) are listed in EXTRA_REPOS below.
  *
  * Usage:
- *   node scripts/org-versions.mjs --write   regenerate config/org-versions.json
- *   node scripts/org-versions.mjs --check   exit 1 when the committed file is stale
- *   node scripts/org-versions.mjs --json    print the snapshot
+ *   node scripts/org-versions.mjs --write              regenerate config/org-versions.json
+ *   node scripts/org-versions.mjs --check              exit 1 when the committed file is stale
+ *   node scripts/org-versions.mjs --check --consumers  also check dirgha and oversight-bench manifests
+ *   node scripts/org-versions.mjs --json               print the snapshot
  *
  * No dependencies: Node 22+ with global fetch.
  */
@@ -34,7 +35,7 @@ export const EXTRA_REPOS = {
   "oversight-bench": {
     repo: "Dirgha-AI/oversight-bench",
     ref: "main",
-    canonical: { file: "manifest.yaml", kind: "regex", pattern: "^bench_version:\\s*([0-9][^\\s#]*)", flags: "m" },
+    canonical: { file: "manifest.yaml", kind: "regex", pattern: "^bench_version:\\s*[\"']?([0-9][^\\s#\"']*)", flags: "m" },
   },
 };
 
@@ -52,8 +53,9 @@ function pointerLookup(value, pointer) {
 export function extractVersion(text, canonical) {
   if (typeof text !== "string") throw new Error("canonical file text is not a string");
   if (canonical.kind === "json") {
-    const value = pointerLookup(JSON.parse(text), canonical.pointer ?? "/version");
-    if (typeof value !== "string" || value.length === 0) throw new Error(`no string at ${canonical.pointer}`);
+    const pointer = canonical.pointer ?? "/version";
+    const value = pointerLookup(JSON.parse(text), pointer);
+    if (typeof value !== "string" || value.length === 0) throw new Error(`no string at ${pointer}`);
     return value;
   }
   if (canonical.kind === "regex") {
@@ -104,33 +106,107 @@ export function diffSnapshots(committed, live) {
   const drift = [];
   const names = new Set([...Object.keys(committed?.repos ?? {}), ...Object.keys(live?.repos ?? {})]);
   for (const name of [...names].sort()) {
-    const a = committed?.repos?.[name]?.version ?? null;
-    const b = live?.repos?.[name]?.version ?? null;
-    if (a !== b) drift.push({ repo: name, committed: a, live: b });
+    const a = committed?.repos?.[name] ?? null;
+    const b = live?.repos?.[name] ?? null;
+    if (a?.version !== b?.version || a?.repo !== b?.repo || a?.ref !== b?.ref) {
+      drift.push({ repo: name, committed: a?.version ?? null, live: b?.version ?? null });
+    }
   }
   return drift;
 }
 
+/** In-repo dirgha modules whose version tracks dirgha (config/repos.json modules-manifest ids). */
+export const IN_REPO_MODULE_IDS = ["dirgha", "avatars", "receipts", "jobs"];
+
+const ALIAS_TO_REPO = {
+  dirgha: "dirgha",
+  guard: "lokahi",
+  lokahi: "lokahi",
+  scan: "arniko",
+  arniko: "arniko",
+  "computer-use": "savvy",
+  savvy: "savvy",
+  pay: "abundance",
+  abundance: "abundance",
+  mail: "machine-mail",
+  machine_mail: "machine-mail",
+  "machine-mail": "machine-mail",
+  health: "sancho",
+  sancho: "sancho",
+  witness: "Hetu",
+  hetu: "Hetu",
+  Hetu: "Hetu",
+};
+
+function repoFor(id, repoAlias) {
+  if (repoAlias && ALIAS_TO_REPO[repoAlias]) return ALIAS_TO_REPO[repoAlias];
+  return ALIAS_TO_REPO[id] ?? null;
+}
+
 /** Compare the hand-maintained consumer manifests against the snapshot. */
-export function consumerDrift(live, { dirghaManifest, obManifest }) {
+export function consumerDrift(live, { dirghaManifest, obManifest }, inRepoIds = IN_REPO_MODULE_IDS) {
   const drift = [];
+  const unmapped = [];
   const versions = Object.fromEntries(Object.entries(live.repos).map(([k, v]) => [k, v.version]));
-  const alias = { dirgha: "dirgha", guard: "lokahi", scan: "arniko", "computer-use": "savvy", pay: "abundance", mail: "machine-mail", health: "sancho", witness: "Hetu" };
   for (const mod of dirghaManifest?.modules ?? []) {
-    const repo = alias[mod.id];
-    if (!repo || !versions[repo]) continue;
+    const repo = repoFor(mod.id, mod.repoAlias);
+    if (!repo || !versions[repo]) {
+      unmapped.push(`dirgha/modules.manifest.json#${mod.id}`);
+      continue;
+    }
+    if (repo === "dirgha" && !inRepoIds.includes(mod.id)) {
+      unmapped.push(`dirgha/modules.manifest.json#${mod.id}`);
+      continue;
+    }
     if (mod.version !== versions[repo]) {
       drift.push({ manifest: "dirgha/modules.manifest.json", id: mod.id, recorded: mod.version ?? null, live: versions[repo] });
     }
   }
   for (const [id, entry] of Object.entries(obManifest?.products ?? {})) {
-    const repo = id === "machine_mail" ? "machine-mail" : id;
-    if (!versions[repo]) continue;
+    const repo = repoFor(id);
+    if (!repo || !versions[repo]) {
+      unmapped.push(`oversight-bench/manifest.yaml#${id}`);
+      continue;
+    }
     if (entry?.version !== versions[repo]) {
       drift.push({ manifest: "oversight-bench/manifest.yaml", id, recorded: entry?.version ?? null, live: versions[repo] });
     }
   }
-  return drift;
+  return { drift, unmapped };
+}
+
+/** Parse the `products:` block of oversight-bench manifest.yaml (flow or block style). */
+export function parseObProducts(text) {
+  const products = {};
+  let inProducts = false;
+  let current = null;
+  for (const line of String(text).split(/\r?\n/)) {
+    if (/^products:\s*$/.test(line)) {
+      inProducts = true;
+      continue;
+    }
+    if (inProducts && /^\S/.test(line)) break;
+    if (!inProducts) continue;
+    const flow = /^  ([a-z_]+):\s*\{\s*version:\s*"([^"]+)"/.exec(line);
+    if (flow) {
+      products[flow[1]] = { version: flow[2] };
+      current = null;
+      continue;
+    }
+    const block = /^  ([a-z_]+):\s*$/.exec(line);
+    if (block) {
+      current = block[1];
+      products[current] = {};
+      continue;
+    }
+    const field = /^    version:\s*"([^"]+)"/.exec(line);
+    if (field && current) products[current].version = field[1];
+  }
+  if (Object.keys(products).length === 0) throw new Error("oversight-bench/manifest.yaml: no products block parsed");
+  for (const [id, entry] of Object.entries(products)) {
+    if (!entry.version) throw new Error(`oversight-bench/manifest.yaml: product ${id} has no version`);
+  }
+  return products;
 }
 
 export async function fetchConsumerManifests(fetchImpl = fetch) {
@@ -141,16 +217,7 @@ export async function fetchConsumerManifests(fetchImpl = fetch) {
   };
   const dirghaManifest = JSON.parse(await get("Dirgha-AI/dirgha", "modules.manifest.json"));
   const obText = await get("Dirgha-AI/oversight-bench", "manifest.yaml");
-  const obManifest = { products: {} };
-  let inProducts = false;
-  for (const line of obText.split(/\r?\n/)) {
-    if (/^products:\s*$/.test(line)) { inProducts = true; continue; }
-    if (inProducts && /^\S/.test(line)) break;
-    if (!inProducts) continue;
-    const m = /^  ([a-z_]+):\s*\{version:\s*"([^"]+)"/.exec(line);
-    if (m) obManifest.products[m[1]] = { version: m[2] };
-  }
-  return { dirghaManifest, obManifest };
+  return { dirghaManifest, obManifest: { products: parseObProducts(obText) } };
 }
 
 async function main(argv) {
@@ -170,10 +237,11 @@ async function main(argv) {
   const drift = diffSnapshots(committed, live);
   if (argv.includes("--consumers")) {
     const consumers = await fetchConsumerManifests();
-    const consumer = consumerDrift(live, consumers);
+    const { drift: consumer, unmapped } = consumerDrift(live, consumers);
     for (const row of consumer) {
       drift.push({ repo: `${row.manifest}#${row.id}`, committed: row.recorded, live: row.live });
     }
+    for (const id of unmapped) process.stdout.write(`  note: ${id} is not in the snapshot (not checked)\n`);
   }
   if (drift.length === 0) {
     process.stdout.write(`org-versions: ${Object.keys(live.repos).length} repos match config/org-versions.json\n`);
@@ -181,7 +249,7 @@ async function main(argv) {
   }
   process.stdout.write("org-versions: drift against config/org-versions.json\n");
   for (const row of drift) process.stdout.write(`  ${row.repo}: committed ${row.committed ?? "(missing)"} vs live ${row.live ?? "(missing)"}\n`);
-  process.stdout.write("run: node scripts/org-versions.mjs --write\n");
+  process.stdout.write("snapshot drift: run node scripts/org-versions.mjs --write; manifest drift: edit the consumer manifest\n");
   return 1;
 }
 
