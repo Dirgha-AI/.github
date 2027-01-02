@@ -111,5 +111,12 @@ request author. On a public repository that also admits a drive-by account, so
 trusts exactly those logins, `--trusted-reviewers none` trusts no login of its
 own (the shared machine account still counts through a review body that
 declares an independent verdict), and omitting the flag keeps the historical
-any-non-author rule. Pass the flag from every `review-guard.yml` caller once
-the seat logins are settled.
+any-non-author rule.
+
+Policy (Captain ruling, 2 Jan 2027): every `review-guard.yml` caller passes
+`--trusted-reviewers none`. An external login must never be able to turn
+`review-guard` green, and our seats still count because they post from the
+shared account with a verdict body. A caller that needs to trust a named login
+adds it to the list explicitly and says why in the pull request. Callers pin
+`GUARD_REF` to a commit of this repository, so each one picks the flag up only
+when it bumps that pin.
