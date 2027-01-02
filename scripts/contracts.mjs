@@ -23,6 +23,11 @@ export const CONTRACTS = [
     copies: [{ repo: "Dirgha-AI/abundance", ref: "main", file: "src/wallet/spend-envelope.schema.json" }],
   },
   {
+    name: "dirgha.approval-record/v1",
+    owner: { repo: "Dirgha-AI/dirgha", ref: "main", file: "src/approvals/approval-record.schema.json" },
+    copies: [{ repo: "Dirgha-AI/savvy", ref: "main", file: "src/savvy/approval-record.schema.json" }],
+  },
+  {
     name: "dirgha.export-envelope/v1",
     owner: { repo: "Dirgha-AI/dirgha", ref: "main", file: "src/observability/export-envelope.schema.json" },
     copies: [{ repo: "Dirgha-AI/savvy", ref: "main", file: "src/savvy/export_envelope.schema.json" }],
