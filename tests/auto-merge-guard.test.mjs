@@ -133,7 +133,7 @@ test("renders a review comment", () => {
 function runGuardWithFakeGh(
   mode,
   view,
-  { diff = "", statuses = { statuses: [] }, reviews = [], issueComments = [], reviewComments = [] } = {},
+  { diff = "", statuses = { statuses: [] }, reviews = [], issueComments = [], reviewComments = [], extraArgs = [] } = {},
 ) {
   const dir = mkdtempSync(join(tmpdir(), "guard-gh-"));
   const log = join(dir, "calls.log");
@@ -167,7 +167,7 @@ function runGuardWithFakeGh(
     ].join("\n"),
   );
   chmodSync(join(dir, "gh"), 0o755);
-  const result = spawnSync(process.execPath, [GUARD, "--mode", mode, "--pr", "7", "--repo", "o/dirgha"], {
+  const result = spawnSync(process.execPath, [GUARD, "--mode", mode, "--pr", "7", "--repo", "o/dirgha", ...extraArgs], {
     encoding: "utf8",
     env: {
       ...process.env,
@@ -581,6 +581,54 @@ test("a shared-account independent APPROVE comment review counts only on the exa
     reviews: [{ ...approve, body: "APPROVE: looks fine" }],
   });
   assert.equal(plainComment.ok, false);
+});
+
+test("the trusted reviewer allowlist excludes a drive-by approval on a public PR", () => {
+  const head = "e".repeat(40);
+  const driveBy = [{ id: 1, state: "APPROVED", user: { login: "outside-account" }, commit_id: head, submitted_at: "2027-01-02T04:40:00Z" }];
+  const unbounded = evaluate({ files: CLEAN_FILES, diffText: "", body: BODY, labels: ["risk:low"], author: "worker", headSha: head, reviews: driveBy });
+  assert.deepEqual(unbounded.approvedBy, ["outside-account"]);
+
+  const bounded = evaluate({ files: CLEAN_FILES, diffText: "", body: BODY, labels: ["risk:low"], author: "worker", headSha: head, reviews: driveBy, trustedReviewers: ["seat-a"] });
+  assert.deepEqual(bounded.approvedBy, []);
+  assert.ok(bounded.findings.some((finding) => finding.rule === "review_approval_missing"));
+});
+
+test("a listed reviewer still approves under the allowlist, whatever the login case", () => {
+  const head = "e".repeat(40);
+  const review = [{ id: 1, state: "APPROVED", user: { login: "Seat-A" }, commit_id: head, submitted_at: "2027-01-02T04:40:00Z" }];
+  const verdict = evaluate({ files: CLEAN_FILES, diffText: "", body: BODY, labels: ["risk:low"], author: "worker", headSha: head, reviews: review, trustedReviewers: ["seat-a"] });
+  assert.deepEqual(verdict.approvedBy, ["Seat-A"]);
+  assert.equal(verdict.ok, true);
+});
+
+test("an empty allowlist trusts only the shared-account independent verdict", () => {
+  const head = "e".repeat(40);
+  const outside = [{ id: 1, state: "APPROVED", user: { login: "outside-account" }, commit_id: head, submitted_at: "2027-01-02T04:40:00Z" }];
+  const shared = {
+    id: 2,
+    state: "COMMENTED",
+    user: { login: "worker" },
+    commit_id: head,
+    body: `**APPROVE** — independent review (second model), head \`${head}\`.`,
+    submitted_at: "2027-01-02T04:45:00Z",
+  };
+  const onlyOutside = evaluate({ files: CLEAN_FILES, diffText: "", body: BODY, labels: ["risk:low"], author: "worker", headSha: head, reviews: outside, trustedReviewers: [] });
+  assert.deepEqual(onlyOutside.approvedBy, []);
+
+  const withShared = evaluate({ files: CLEAN_FILES, diffText: "", body: BODY, labels: ["risk:low"], author: "worker", headSha: head, reviews: [...outside, shared], trustedReviewers: [] });
+  assert.deepEqual(withShared.approvedBy, ["worker"]);
+});
+
+test("the --trusted-reviewers flag reaches the review verdict", () => {
+  const head = "a".repeat(40);
+  const reviews = [{ id: 1, state: "APPROVED", user: { login: "outside-account" }, commit_id: head, submitted_at: "2027-01-02T04:40:00Z" }];
+  const unbounded = runGuardWithFakeGh("review", prView(), { statuses: GREEN_STATUSES, reviews });
+  assert.equal(unbounded.result.status, 0, unbounded.result.stderr);
+
+  const bounded = runGuardWithFakeGh("review", prView(), { statuses: GREEN_STATUSES, reviews, extraArgs: ["--trusted-reviewers", "seat-a"] });
+  assert.equal(bounded.result.status, 1);
+  assert.match(bounded.result.stdout, /review_approval_missing/);
 });
 
 test("a shared-account REQUEST_CHANGES verdict blocks the review guard", () => {
